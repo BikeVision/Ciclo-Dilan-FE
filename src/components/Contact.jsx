@@ -1,7 +1,6 @@
-import { genericWhatsAppMessage, site } from '../data/site'
-import { whatsappUrl } from '../lib/whatsapp'
+import { site } from '../api/catalog'
 import { socialIcons } from '../lib/icons'
-import { Clock, MapPin, Phone, WhatsApp } from './Icons'
+import { Clock, MapPin, Wrench } from './Icons'
 
 const mapEmbed = `https://maps.google.com/maps?q=${site.lat},${site.lng}&z=17&hl=es&output=embed`
 const directions =
@@ -9,8 +8,6 @@ const directions =
   `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`
 
 export default function Contact() {
-  const wa = whatsappUrl(genericWhatsAppMessage)
-
   return (
     <section id="contacto" className="section">
       <div className="wrap contact-grid">
@@ -32,22 +29,17 @@ export default function Contact() {
               </div>
             </li>
             <li className="glass">
-              <Phone />
+              <Wrench />
               <div>
-                <span>Teléfono y WhatsApp</span>
-                <a href={wa} target="_blank" rel="noopener noreferrer">
-                  <b>{site.phone}</b>
-                </a>
+                <span>Atendemos</span>
+                <b>Bicicletas y sillas de ruedas</b>
               </div>
             </li>
           </ul>
 
           <div className="contact-actions">
-            <a className="btn btn-lime btn-lg" href={wa} target="_blank" rel="noopener noreferrer">
-              <WhatsApp size={18} /> Hablar con el taller
-            </a>
             <a
-              className="btn btn-glass btn-lg"
+              className="btn btn-lime btn-lg"
               href={directions}
               target="_blank"
               rel="noopener noreferrer"

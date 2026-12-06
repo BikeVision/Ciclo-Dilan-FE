@@ -1,7 +1,6 @@
 import logo from '../assets/logo-taller-dilan.webp'
-import { genericWhatsAppMessage, site } from '../data/site'
-import { whatsappUrl } from '../lib/whatsapp'
-import { WhatsApp, Wheelchair, Wrench } from './Icons'
+import { site } from '../api/catalog'
+import { Wheelchair, Wrench } from './Icons'
 
 const steps = [
   ['Nos escribes', 'Por WhatsApp o en el taller. Cuéntanos qué le pasa a tu bici o silla.'],
@@ -41,7 +40,7 @@ export default function Story() {
         <div>
           <h2 className="h2">Un taller hecho a mano en Yumbo</h2>
           <p className="story-text">{site.story}</p>
-          <p className="story-sign">Dilan, mecánico del taller · más de 10 años haciendo rodar historias</p>
+          <p className="story-sign">Darwin, mecánico del taller · más de 10 años haciendo rodar historias</p>
 
           <ol className="steps">
             {steps.map(([title, text], index) => (
@@ -54,15 +53,6 @@ export default function Story() {
               </li>
             ))}
           </ol>
-
-          <a
-            className="btn btn-lime btn-lg"
-            href={whatsappUrl(genericWhatsAppMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsApp size={18} /> Contarle a Dilan qué necesitas
-          </a>
         </div>
       </div>
     </section>

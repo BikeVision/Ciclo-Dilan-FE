@@ -1,4 +1,4 @@
-import { site } from '../data/site'
+import { site } from '../api/catalog'
 
 export const formatCOP = (value) => `$${Math.round(value).toLocaleString('es-CO')}`
 

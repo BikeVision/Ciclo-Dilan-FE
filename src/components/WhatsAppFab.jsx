@@ -1,4 +1,4 @@
-import { genericWhatsAppMessage } from '../data/site'
+import { genericWhatsAppMessage } from '../api/catalog'
 import { whatsappUrl } from '../lib/whatsapp'
 import { WhatsApp } from './Icons'
 
@@ -9,7 +9,7 @@ export default function WhatsAppFab() {
       href={whatsappUrl(genericWhatsAppMessage)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Escribir por WhatsApp"
+      aria-label="¿Hablamos? Escríbenos por WhatsApp"
     >
       <WhatsApp size={24} /> <span>¿Hablamos?</span>
     </a>

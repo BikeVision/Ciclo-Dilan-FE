@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { categories, services } from '../data/services'
+import { categories, services } from '../api/catalog'
 import CartBar from './CartBar'
 import Lightbox from './Lightbox'
 import ServiceCard from './ServiceCard'
@@ -36,12 +36,17 @@ export default function Services() {
   }, [hasItems])
 
   useEffect(() => {
-    const current = tabsRef.current?.querySelector('[aria-selected="true"]')
-    const indicator = indicatorRef.current
-    if (current && indicator) {
+    const update = () => {
+      const current = tabsRef.current?.querySelector('[aria-selected="true"]')
+      const indicator = indicatorRef.current
+      if (!current || !indicator) return
       indicator.style.width = `${current.offsetWidth}px`
       indicator.style.transform = `translateX(${current.offsetLeft}px)`
     }
+
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
   }, [filter, availableCategories.length])
 
   return (
@@ -50,8 +55,8 @@ export default function Services() {
         <div className="sec-head">
           <h2 className="h2">Servicios y precios</h2>
           <p className="lead">
-            Precios claros desde el comienzo. Pide un servicio directo por WhatsApp o arma tu
-            lista y envíala completa.
+            Precios claros desde el comienzo. Arma tu lista de servicios y envíala completa por
+            WhatsApp.
           </p>
         </div>
 

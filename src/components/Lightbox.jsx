@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { priceLabel, singleServiceMessage, whatsappUrl } from '../lib/whatsapp'
-import { Close, WhatsApp } from './Icons'
+import { priceLabel } from '../lib/whatsapp'
+import { Close } from './Icons'
 
 export default function Lightbox({ service, onClose }) {
   useEffect(() => {
@@ -31,14 +31,6 @@ export default function Lightbox({ service, onClose }) {
             <b>{service.name}</b>
             <span className="num lime">{priceLabel(service)}</span>
           </div>
-          <a
-            className="btn btn-lime"
-            href={whatsappUrl(singleServiceMessage(service))}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsApp size={18} /> Pedir este servicio
-          </a>
         </div>
         <button type="button" className="icon-btn lb-close" onClick={onClose} aria-label="Cerrar" autoFocus>
           <Close />

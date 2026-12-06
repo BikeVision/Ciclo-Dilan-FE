@@ -1,5 +1,5 @@
 import logo from '../assets/logo-taller-dilan.webp'
-import { site } from '../data/site'
+import { site } from '../api/catalog'
 
 const year = new Date().getFullYear()
 

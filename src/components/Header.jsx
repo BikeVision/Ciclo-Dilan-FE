@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import logo from '../assets/logo-taller-dilan.webp'
-import { genericWhatsAppMessage, site } from '../data/site'
-import { whatsappUrl } from '../lib/whatsapp'
-import { ArrowRight, Close, Menu, WhatsApp } from './Icons'
+import { site } from '../api/catalog'
+import { ArrowRight, Close, Menu } from './Icons'
 
 const links = [
   ['#servicios', 'Servicios'],
@@ -13,7 +12,6 @@ const links = [
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
-  const wa = whatsappUrl(genericWhatsAppMessage)
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 20)
@@ -53,11 +51,9 @@ export default function Header() {
 
         <a
           className="btn btn-lime btn-sm nav-cta"
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
+          href="#servicios"
         >
-          <WhatsApp size={17} /> WhatsApp
+          Ver servicios
         </a>
 
         <button
@@ -103,14 +99,6 @@ export default function Header() {
               ))}
             </nav>
 
-            <a
-              className="btn btn-lime btn-block btn-lg"
-              href={wa}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <WhatsApp size={18} /> Escribir por WhatsApp
-            </a>
             <p className="sheet-note">
               {site.address} · {site.city}
             </p>

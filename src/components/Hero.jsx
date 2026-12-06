@@ -1,8 +1,7 @@
 import heroBike from '../assets/hero-bike.webp'
-import { services } from '../data/services'
-import { genericWhatsAppMessage, site } from '../data/site'
-import { formatCOP, whatsappUrl } from '../lib/whatsapp'
-import { ArrowRight, Clock, MapPin, WhatsApp, Wrench } from './Icons'
+import { services, site } from '../api/catalog'
+import { formatCOP } from '../lib/whatsapp'
+import { ArrowRight, Clock, MapPin, Wrench } from './Icons'
 
 export default function Hero() {
   const words = site.heroTitle.trim().split(/\s+/)
@@ -32,14 +31,6 @@ export default function Hero() {
             <a href="#servicios" className="btn btn-lime btn-lg">
               Ver servicios y precios <ArrowRight size={18} />
             </a>
-            <a
-              href={whatsappUrl(genericWhatsAppMessage)}
-              className="btn btn-glass btn-lg"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <WhatsApp size={18} /> Escribir por WhatsApp
-            </a>
           </div>
 
           <ul className="hero-facts">
@@ -68,9 +59,6 @@ export default function Hero() {
             decoding="async"
           />
           <div className="bike-hud glass">
-            <span className="bike-speed">
-              <b>100%</b> a mano
-            </span>
             <span className="bike-hint">Reparación honesta · Yumbo</span>
           </div>
         </div>
