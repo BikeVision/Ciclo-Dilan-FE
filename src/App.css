@@ -203,11 +203,32 @@
 .hero-visual::before {
   content: '';
   position: absolute;
-  inset: 8% 4% 14%;
+  inset: 6% 2% 12%;
   z-index: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(166, 207, 69, 0.12), transparent 72%);
-  filter: blur(24px);
+  background:
+    radial-gradient(ellipse 56% 50% at 50% 42%, rgba(166, 207, 69, 0.15), transparent 72%),
+    radial-gradient(ellipse 62% 50% at 50% 62%, rgba(20, 45, 38, 0.48), transparent 78%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+.hero-visual::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 6.5%;
+  z-index: 0;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.58),
+    rgba(0, 0, 0, 0.2) 58%,
+    transparent 80%
+  );
+  filter: blur(15px);
   pointer-events: none;
 }
 
@@ -218,7 +239,9 @@
   max-width: 660px;
   aspect-ratio: 1310 / 904;
   object-fit: contain;
-  filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.22));
+  filter:
+    drop-shadow(0 24px 30px rgba(0, 0, 0, 0.32))
+    drop-shadow(0 0 22px rgba(166, 207, 69, 0.16));
 }
 
 @media (prefers-reduced-motion: no-preference) {
