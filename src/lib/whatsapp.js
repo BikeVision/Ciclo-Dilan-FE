@@ -1,0 +1,29 @@
+import { site } from '../data/site'
+
+export const formatCOP = (value) => `$${Math.round(value).toLocaleString('es-CO')}`
+
+export const priceLabel = (service) =>
+  service.price == null
+    ? 'A cotizar'
+    : `${formatCOP(service.price)}${service.unit ? ` ${service.unit}` : ''}`
+
+export const singleServiceMessage = (service) =>
+  service.price == null
+    ? `Hola, me interesa el servicio de ${service.name}. Quiero comunicarme para recibir una cotización.`
+    : `Hola, me interesa el servicio de ${service.name} (${priceLabel(service)}). Quiero comunicarme para adquirirlo.`
+
+export const listMessage = (selected) => {
+  if (selected.length === 1) return singleServiceMessage(selected[0])
+
+  const lines = selected.map((service) => `• ${service.name} (${priceLabel(service)})`).join('\n')
+  const priced = selected.filter((service) => service.price != null)
+  const total = priced.reduce((sum, service) => sum + (service.price ?? 0), 0)
+  const pending = priced.length < selected.length ? ' más lo que esté por cotizar' : ''
+
+  return `Hola, me interesan estos servicios:\n${lines}\nTotal aproximado: ${formatCOP(total)}${pending}. Quiero comunicarme para adquirirlos.`
+}
+
+export const waLink = (text) =>
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
+
+export const whatsappUrl = (text) => waLink(text)

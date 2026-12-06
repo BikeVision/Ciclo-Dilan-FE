@@ -1,16 +1,48 @@
-# React + Vite
+# Taller Dilan · Landing
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Landing pública del ciclo taller Taller Dilan (Yumbo, Valle del Cauca). Sitio de una sola página con anclas, catálogo de servicios, lista ligera y pedido por WhatsApp.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + Vite 8
+- CSS propio con estética “liquid glass”
+- Sin backend: los datos públicos viven en `src/data/`
+- Deploy en Vercel desde la rama `main`
 
-## React Compiler
+## Desarrollo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+Abre `http://localhost:5173`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm run lint
+npm run build
+```
+
+## Configuración
+
+El número de WhatsApp se toma de `VITE_WHATSAPP_NUMBER` (formato internacional, sin `+` ni espacios).
+Copia `.env.example` a `.env` o define la variable en Vercel. Si no existe, se usa el número de demostración.
+
+## Estructura
+
+```text
+src/
+  assets/            Logo, render del héroe, fotos y fuentes
+  components/        Header, Hero, Servicios, lista, El taller, Contacto, Footer
+  data/              site.js (negocio) y services.js (catálogo)
+  lib/               whatsapp.js (mensajes y enlaces) e iconos
+  App.jsx            Composición de la landing
+  index.css          Tokens, tipografía, vidrio y botones
+  App.css            Secciones y responsive
+```
+
+## Notas
+
+- No hay enlaces ni rutas de administración en la página pública.
+- El botón de WhatsApp arma el mensaje de un servicio o de la lista completa con el total aproximado.
+- Los assets llevan hash de Vite y `vercel.json` los marca como cacheables por un año; `index.html` se revalida en cada despliegue.
