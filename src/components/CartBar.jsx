@@ -57,8 +57,9 @@ export default function CartBar({ items, open, onToggleOpen, onRemove, onClear }
           href={whatsappUrl(listMessage(items))}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Pedir por WhatsApp"
         >
-          <WhatsApp size={18} /> Enviar por WhatsApp
+          <WhatsApp size={18} /> <span>Pedir</span>
         </a>
       </div>
     </div>

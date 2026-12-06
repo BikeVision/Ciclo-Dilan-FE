@@ -73,6 +73,6 @@ Vercel publica automáticamente cada push a `main`. Los assets llevan hash de Vi
 
 ## Notas
 
-- El único acceso directo a WhatsApp en la página son el botón flotante “¿Hablamos?” y el botón de la lista de servicios.
+- Los accesos directos a WhatsApp son el botón flotante “¿Hablamos?”, el botón “Pedir” de cada servicio y el botón “Pedir” de la lista.
 - Los precios y textos base son un puente visual; la fuente de verdad será la API.
 - No se suben secretos: `.env` está ignorado y `.env.example` solo documenta las variables.

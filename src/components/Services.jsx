@@ -55,8 +55,8 @@ export default function Services() {
         <div className="sec-head">
           <h2 className="h2">Servicios y precios</h2>
           <p className="lead">
-            Precios claros desde el comienzo. Arma tu lista de servicios y envíala completa por
-            WhatsApp.
+            Precios claros desde el comienzo. Pide un servicio directo por WhatsApp o arma tu
+            lista y envíala completa.
           </p>
         </div>
 

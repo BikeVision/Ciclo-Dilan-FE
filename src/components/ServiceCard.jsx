@@ -1,6 +1,6 @@
-import { priceLabel } from '../lib/whatsapp'
+import { priceLabel, singleServiceMessage, whatsappUrl } from '../lib/whatsapp'
 import { categoryIcons } from '../lib/icons'
-import { Check, Plus } from './Icons'
+import { Check, Plus, WhatsApp } from './Icons'
 
 export default function ServiceCard({ service, selected, onToggle, onOpen }) {
   const CategoryIcon = categoryIcons[service.category]
@@ -56,6 +56,15 @@ export default function ServiceCard({ service, selected, onToggle, onOpen }) {
             {selected ? <Check size={16} /> : <Plus size={16} />}{' '}
             {selected ? 'En mi lista' : 'Me interesa'}
           </button>
+          <a
+            className="btn btn-sm btn-lime"
+            href={whatsappUrl(singleServiceMessage(service))}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Pedir ${service.name} por WhatsApp`}
+          >
+            <WhatsApp size={16} /> Pedir
+          </a>
         </div>
       </div>
     </li>
