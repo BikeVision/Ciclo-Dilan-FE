@@ -1,4 +1,4 @@
-import { priceLabel, singleServiceMessage, whatsappUrl } from '../lib/whatsapp'
+import { hasFromPrice, priceFromLabel, priceLabel, singleServiceMessage, whatsappUrl } from '../lib/whatsapp'
 import { categoryIcons } from '../lib/icons'
 import { Check, Plus, WhatsApp } from './Icons'
 
@@ -15,7 +15,7 @@ export default function ServiceCard({ service, selected, onToggle, onOpen }) {
       >
         <img
           src={service.image}
-          alt={`${service.name}, ${priceLabel(service)}`}
+          alt={`${service.name}, ${priceFromLabel(service)}`}
           loading="lazy"
           decoding="async"
           width="900"
@@ -37,6 +37,7 @@ export default function ServiceCard({ service, selected, onToggle, onOpen }) {
             </span>
           </div>
           <span className={`svc-price ${service.price == null ? 'quote' : ''}`}>
+            {hasFromPrice(service) && <small className="price-from">Desde </small>}
             {priceLabel(service)}
           </span>
         </div>

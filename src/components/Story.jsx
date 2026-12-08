@@ -19,7 +19,7 @@ export default function Story() {
           </div>
           <ul className="story-stats">
             <li>
-              <b>+10</b>
+              <b>+16</b>
               <span>años arreglando bicicletas</span>
             </li>
             <li>
@@ -40,7 +40,7 @@ export default function Story() {
         <div>
           <h2 className="h2">Un taller hecho a mano en Yumbo</h2>
           <p className="story-text">{site.story}</p>
-          <p className="story-sign">Darwin, mecánico del taller · más de 10 años haciendo rodar historias</p>
+          <p className="story-sign">Darwin, mecánico del taller · más de 16 años haciendo rodar historias</p>
 
           <ol className="steps">
             {steps.map(([title, text], index) => (

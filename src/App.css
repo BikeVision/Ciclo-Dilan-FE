@@ -473,6 +473,13 @@
   letter-spacing: -0.02em;
 }
 
+.svc-price .price-from {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 .svc-price.quote {
   font-size: 13px;
   font-weight: 600;
@@ -586,6 +593,7 @@
 
 .cart-items .num {
   color: var(--lime);
+  white-space: nowrap;
 }
 
 body.has-cart main {
@@ -1173,6 +1181,12 @@ body.has-cart .fab {
     font-size: 16px;
   }
 
+  .svc-price .price-from {
+    display: block;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
   .svc-actions {
     grid-template-columns: 1fr;
     gap: 6px;
@@ -1180,6 +1194,9 @@ body.has-cart .fab {
 
   .svc-actions .btn {
     min-height: 40px;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 13px;
   }
 
   .steps,

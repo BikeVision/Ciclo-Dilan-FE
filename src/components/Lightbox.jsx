@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { priceLabel } from '../lib/whatsapp'
+import { priceFromLabel } from '../lib/whatsapp'
 import { Close } from './Icons'
 
 export default function Lightbox({ service, onClose }) {
@@ -25,11 +25,11 @@ export default function Lightbox({ service, onClose }) {
       onClick={onClose}
     >
       <div className="lb-inner glass" onClick={(event) => event.stopPropagation()}>
-        <img src={service.image} alt={`${service.name}, ${priceLabel(service)}`} />
+        <img src={service.image} alt={`${service.name}, ${priceFromLabel(service)}`} />
         <div className="lb-bar">
           <div>
             <b>{service.name}</b>
-            <span className="num lime">{priceLabel(service)}</span>
+            <span className="num lime">{priceFromLabel(service)}</span>
           </div>
         </div>
         <button type="button" className="icon-btn lb-close" onClick={onClose} aria-label="Cerrar" autoFocus>

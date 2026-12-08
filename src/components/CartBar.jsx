@@ -1,4 +1,4 @@
-import { formatCOP, listMessage, priceLabel, whatsappUrl } from '../lib/whatsapp'
+import { formatCOP, listMessage, priceFromLabel, whatsappUrl } from '../lib/whatsapp'
 import { Minus, WhatsApp } from './Icons'
 
 export default function CartBar({ items, open, onToggleOpen, onRemove, onClear }) {
@@ -19,7 +19,7 @@ export default function CartBar({ items, open, onToggleOpen, onRemove, onClear }
             {items.map((service) => (
               <li key={service.id}>
                 <span>{service.name}</span>
-                <span className="num">{priceLabel(service)}</span>
+                <span className="num">{priceFromLabel(service)}</span>
                 <button
                   type="button"
                   className="icon-btn sm"
