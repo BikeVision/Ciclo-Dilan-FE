@@ -1,4 +1,5 @@
 import './App.css'
+import BeforeAfter from './components/BeforeAfter'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -27,6 +28,7 @@ export default function App() {
           <Hero />
           <Services />
           <Story />
+          <BeforeAfter />
           <Contact />
         </main>
 
