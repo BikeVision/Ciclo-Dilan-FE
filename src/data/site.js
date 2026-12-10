@@ -1,4 +1,4 @@
-const FALLBACK_WHATSAPP = '573004567890'
+const FALLBACK_WHATSAPP = '573186271784'
 
 const whatsappNumber = (import.meta.env.VITE_WHATSAPP_NUMBER || FALLBACK_WHATSAPP).replace(/\D/g, '')
 
