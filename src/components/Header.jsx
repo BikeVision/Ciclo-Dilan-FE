@@ -5,7 +5,6 @@ import { ArrowRight, Close, Menu } from './Icons'
 
 const links = [
   ['#servicios', 'Servicios'],
-  ['#galeria', 'Galería'],
   ['#taller', 'El taller'],
   ['#galeria', 'Galería'],
   ['#contacto', 'Contacto'],
