@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import AdminLogin from './components/AdminLogin'
 import BeforeAfter from './components/BeforeAfter'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -9,7 +10,18 @@ import Services from './components/Services'
 import Story from './components/Story'
 import WhatsAppFab from './components/WhatsAppFab'
 
-function AdminPlaceholder() {
+const ADMIN_SESSION_KEY = 'ciclo_dilan_admin_session'
+
+function readStoredSession() {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function AdminPlaceholder({ onLogout }) {
   return (
     <section
       style={{
@@ -45,6 +57,23 @@ function AdminPlaceholder() {
         >
           aquí será el panel del administrador
         </p>
+
+        <button
+          type="button"
+          onClick={onLogout}
+          style={{
+            marginTop: '20px',
+            padding: '10px 18px',
+            borderRadius: '12px',
+            border: '1px solid rgba(232, 245, 238, 0.22)',
+            background: 'rgba(7, 20, 15, 0.55)',
+            color: '#e8f5ee',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Cerrar sesión
+        </button>
       </div>
     </section>
   )
@@ -52,6 +81,7 @@ function AdminPlaceholder() {
 
 export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname)
+  const [session, setSession] = useState(() => readStoredSession())
 
   useEffect(() => {
     const onPopState = () => setPathname(window.location.pathname)
@@ -59,8 +89,54 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
+  function navigateTo(to) {
+    if (to === window.location.pathname) return
+    window.history.pushState({}, '', to)
+    setPathname(to)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  useEffect(() => {
+    if (pathname === '/admin' && !session) {
+      navigateTo('/login')
+    } else if (pathname === '/login' && session) {
+      navigateTo('/admin')
+    }
+  }, [pathname, session])
+
+  function handleLoginSuccess(nextSession) {
+    setSession(nextSession)
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession))
+    } catch {
+      // Ignora si sessionStorage no está disponible
+    }
+    navigateTo('/admin')
+  }
+
+  function handleLogout() {
+    setSession(null)
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY)
+    } catch {
+      // Ignora si sessionStorage no está disponible
+    }
+    navigateTo('/login')
+  }
+
   if (pathname === '/login') {
-    return <AdminPlaceholder />
+    if (session) return null
+    return (
+      <AdminLogin
+        onNavigate={navigateTo}
+        onSuccess={handleLoginSuccess}
+      />
+    )
+  }
+
+  if (pathname === '/admin') {
+    if (!session) return null
+    return <AdminPlaceholder onLogout={handleLogout} />
   }
 
   return (
