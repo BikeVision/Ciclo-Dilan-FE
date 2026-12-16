@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { fetchAdminSession, hasApi, logoutAdmin } from './api/client'
 import './App.css'
 import AdminLogin from './components/AdminLogin'
+import AdminPanel from './components/AdminPanel'
 import BeforeAfter from './components/BeforeAfter'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -15,68 +17,13 @@ const ADMIN_SESSION_KEY = 'ciclo_dilan_admin_session'
 function readStoredSession() {
   try {
     const raw = sessionStorage.getItem(ADMIN_SESSION_KEY)
-    return raw ? JSON.parse(raw) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.token || parsed.token === 'local-session') return null
+    return parsed
   } catch {
     return null
   }
-}
-
-function AdminPlaceholder({ onLogout }) {
-  return (
-    <section
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-        background:
-          'radial-gradient(circle at top, #1b4332 0%, #0d241b 60%, #07140f 100%)',
-        color: '#e8f5ee',
-      }}
-    >
-      <div
-        className="glass"
-        style={{
-          maxWidth: '520px',
-          width: '100%',
-          padding: '36px 28px',
-          borderRadius: '24px',
-          textAlign: 'center',
-          background: 'rgba(16, 42, 31, 0.72)',
-          border: '1px solid rgba(163, 230, 53, 0.22)',
-        }}
-      >
-        <p
-          style={{
-            margin: 0,
-            fontSize: '1.35rem',
-            fontWeight: 600,
-            color: '#d9f99d',
-          }}
-        >
-          aquí será el panel del administrador
-        </p>
-
-        <button
-          type="button"
-          onClick={onLogout}
-          style={{
-            marginTop: '20px',
-            padding: '10px 18px',
-            borderRadius: '12px',
-            border: '1px solid rgba(232, 245, 238, 0.22)',
-            background: 'rgba(7, 20, 15, 0.55)',
-            color: '#e8f5ee',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          Cerrar sesión
-        </button>
-      </div>
-    </section>
-  )
 }
 
 export default function App() {
@@ -97,12 +44,41 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (pathname === '/admin' && !session) {
-      navigateTo('/login')
-    } else if (pathname === '/login' && session) {
-      navigateTo('/admin')
+    if (!hasApi || !session?.token) return
+
+    let active = true
+    fetchAdminSession(session.token)
+      .then((data) => {
+        if (!active || !data?.user) return
+        setSession((prev) => (prev ? { ...prev, user: data.user } : prev))
+      })
+      .catch((err) => {
+        if (!active || err?.status !== 401) return
+        setSession(null)
+        try {
+          sessionStorage.removeItem(ADMIN_SESSION_KEY)
+        } catch {
+          // Ignora si sessionStorage no está disponible
+        }
+      })
+
+    return () => {
+      active = false
     }
-  }, [pathname, session])
+  }, [session?.token])
+
+  const effectivePathname =
+    pathname === '/admin' && !session
+      ? '/login'
+      : pathname === '/login' && session
+        ? '/admin'
+        : pathname
+
+  useEffect(() => {
+    if (pathname !== effectivePathname) {
+      window.history.replaceState({}, '', effectivePathname)
+    }
+  }, [effectivePathname, pathname])
 
   function handleLoginSuccess(nextSession) {
     setSession(nextSession)
@@ -114,7 +90,19 @@ export default function App() {
     navigateTo('/admin')
   }
 
+  function handleSessionUpdate(nextSession) {
+    setSession(nextSession)
+    try {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(nextSession))
+    } catch {
+      // Ignora si sessionStorage no está disponible
+    }
+  }
+
   function handleLogout() {
+    if (hasApi && session?.token) {
+      logoutAdmin(session.token).catch(() => {})
+    }
     setSession(null)
     try {
       sessionStorage.removeItem(ADMIN_SESSION_KEY)
@@ -124,7 +112,7 @@ export default function App() {
     navigateTo('/login')
   }
 
-  if (pathname === '/login') {
+  if (effectivePathname === '/login') {
     if (session) return null
     return (
       <AdminLogin
@@ -134,9 +122,16 @@ export default function App() {
     )
   }
 
-  if (pathname === '/admin') {
+  if (effectivePathname === '/admin') {
     if (!session) return null
-    return <AdminPlaceholder onLogout={handleLogout} />
+    return (
+      <AdminPanel
+        session={session}
+        onNavigate={navigateTo}
+        onLogout={handleLogout}
+        onSessionUpdate={handleSessionUpdate}
+      />
+    )
   }
 
   return (

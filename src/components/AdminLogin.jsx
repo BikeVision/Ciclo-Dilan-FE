@@ -1,10 +1,6 @@
 import { useState } from 'react'
+import { loginAdmin } from '../api/client'
 import logoTaller from '../assets/logo-taller-dilan.webp'
-
-const ADMIN_EMAIL = 'admin@tallerdilan.co'
-const ADMIN_PASS = 'tallerdilan2026'
-const INVALID_CREDENTIALS_MESSAGE =
-  'Las credenciales ingresadas no son válidas o están mal escritas. Verifica tu correo y contraseña e inténtalo de nuevo.'
 
 const styles = {
   wrap: {
@@ -110,29 +106,26 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setLoading(true)
 
-    if (
-      email.trim().toLowerCase() === ADMIN_EMAIL &&
-      password === ADMIN_PASS
-    ) {
-      onSuccess({
-        token: 'local-session',
-        user: {
-          name: 'Dilan',
-          role: 'Administrador',
-          email: ADMIN_EMAIL,
-        },
+    try {
+      const session = await loginAdmin({
+        email: email.trim(),
+        password,
       })
+      onSuccess(session)
+    } catch (err) {
+      const message =
+        err instanceof TypeError
+          ? 'No se pudo conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.'
+          : err?.message || 'No se pudo iniciar sesión. Inténtalo de nuevo.'
+      setError(message)
+    } finally {
       setLoading(false)
-      return
     }
-
-    setError(INVALID_CREDENTIALS_MESSAGE)
-    setLoading(false)
   }
 
   return (

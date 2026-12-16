@@ -1,13 +1,13 @@
-import { site } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 import { socialIcons } from '../lib/icons'
 import { Clock, MapPin, Wrench } from './Icons'
 
-const mapEmbed = `https://maps.google.com/maps?q=${site.lat},${site.lng}&z=17&hl=es&output=embed`
-const directions =
-  site.mapsUrl ||
-  `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`
-
 export default function Contact() {
+  const { site } = useCatalog()
+  const mapEmbed = `https://maps.google.com/maps?q=${site.lat},${site.lng}&z=17&hl=es&output=embed`
+  const directions =
+    site.mapsUrl ||
+    `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`
   return (
     <section id="contacto" className="section">
       <div className="wrap contact-grid">

@@ -1,9 +1,10 @@
 import heroBike from '../assets/hero-bike.webp'
-import { services, site } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 import { formatCOP } from '../lib/whatsapp'
 import { ArrowRight, Clock, MapPin, Wrench } from './Icons'
 
 export default function Hero() {
+  const { services, site } = useCatalog()
   const words = site.heroTitle.trim().split(/\s+/)
   const titleStart = words.slice(0, -2).join(' ')
   const titleEnd = words.slice(-2).join(' ')

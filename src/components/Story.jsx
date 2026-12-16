@@ -1,5 +1,5 @@
 import logo from '../assets/logo-taller-dilan.webp'
-import { site } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 import { Wheelchair, Wrench } from './Icons'
 
 const steps = [
@@ -10,6 +10,7 @@ const steps = [
 ]
 
 export default function Story() {
+  const { site } = useCatalog()
   return (
     <section id="taller" className="section">
       <div className="wrap story-grid">

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { categories, services } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 import CartBar from './CartBar'
 import Lightbox from './Lightbox'
 import ServiceCard from './ServiceCard'
 
 export default function Services() {
+  const { categories, services } = useCatalog()
   const activeServices = services.filter((service) => service.active)
   const availableCategories = categories.filter((category) =>
     activeServices.some((service) => service.category === category),

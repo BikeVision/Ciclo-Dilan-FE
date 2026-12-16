@@ -1,5 +1,3 @@
-import { site } from '../api/catalog'
-
 export const formatCOP = (value) => `$${Math.round(value).toLocaleString('es-CO')}`
 
 // Los precios son una guía: se muestran como "Desde" salvo el aire, que es fijo.
@@ -34,7 +32,8 @@ export const listMessage = (selected) => {
   return `Hola, me interesan estos servicios:\n${lines}\nTotal aproximado: ${formatCOP(total)}${pending}. Quiero comunicarme para adquirirlos.`
 }
 
-export const waLink = (text) =>
-  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`
+export const waLink = (text, whatsappNumber) =>
+  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`
 
-export const whatsappUrl = (text) => waLink(text)
+export const whatsappUrl = (text, whatsappNumber) =>
+  waLink(text, whatsappNumber)

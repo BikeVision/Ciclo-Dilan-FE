@@ -1,9 +1,10 @@
 import logo from '../assets/logo-taller-dilan.webp'
-import { site } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 
 const year = new Date().getFullYear()
 
 export default function Footer() {
+  const { site } = useCatalog()
   return (
     <footer className="footer">
       <div className="wrap footer-row">

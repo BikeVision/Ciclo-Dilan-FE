@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import logo from '../assets/logo-taller-dilan.webp'
-import { site } from '../api/catalog'
+import { useCatalog } from '../api/catalog'
 import { ArrowRight, Close, Menu } from './Icons'
 
 const links = [
@@ -11,6 +11,7 @@ const links = [
 ]
 
 export default function Header() {
+  const { site } = useCatalog()
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
 
