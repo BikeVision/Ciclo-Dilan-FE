@@ -23,46 +23,87 @@ import {
 } from '../api/client'
 import logoTaller from '../assets/logo-taller-dilan.webp'
 import '../styles/admin.css'
-import { ArrowRight, Close, Facebook, Plus, TikTok } from './Icons'
+import { SOCIAL_NETWORKS, getSocialIcon } from '../lib/icons'
+import { ArrowRight, Close, Plus } from './Icons'
 
 const TABS = [
-  { id: 'resumen', label: 'Resumen' },
-  { id: 'servicios', label: 'Servicios' },
-  { id: 'contenido', label: 'Contenido' },
-  { id: 'finanzas', label: 'Finanzas' },
-  { id: 'cuenta', label: 'Cuenta' },
+  {
+    id: 'resumen',
+    label: 'Resumen',
+    hintTitle: 'Este es el resumen de tu taller.',
+    hintBody:
+      'Arriba eliges si quieres ver hoy, los últimos 7 días o los últimos 30 días.',
+  },
+  {
+    id: 'servicios',
+    label: 'Servicios',
+    hintTitle: 'Aquí decides qué servicios se ven en la página.',
+    hintBody:
+      'Cada servicio dice “Se ve” o “No se ve”. Toca el interruptor para cambiarlo. Toca Editar para cambiar el nombre o el precio.',
+  },
+  {
+    id: 'contenido',
+    label: 'Contenido',
+    hintTitle: 'Aquí cambias los textos, los datos y las redes sociales.',
+    hintBody:
+      'Cada tarjeta tiene su propio botón Guardar. Si cambias algo en una tarjeta, recuerda tocar su botón Guardar.',
+  },
+  {
+    id: 'finanzas',
+    label: 'Finanzas',
+    hintTitle: 'Aquí anotas el dinero que entra y sale del taller.',
+    hintBody:
+      'Elige Ingreso (verde) o Gasto (rojo), escribe el monto y toca Guardar. Los totales de arriba cambian según los filtros de la lista.',
+  },
+  {
+    id: 'cuenta',
+    label: 'Cuenta',
+    hintTitle: 'Aquí están tus datos de acceso.',
+    hintBody:
+      'Puedes cambiar tu nombre o tu contraseña. Cerrar sesión te saca del panel en este dispositivo.',
+  },
 ]
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10)
 }
 
+function slugifyNetwork(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+}
+
 function SidebarNavIcon({ tabId }) {
   switch (tabId) {
     case 'resumen':
       return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 10.5 12 3l9 7.5" />
           <path d="M5.5 9.5V20h13V9.5" />
         </svg>
       )
     case 'servicios':
       return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M20.59 13.41 11 3H4v7l9.59 9.59a2 2 0 0 0 2.82 0l4.18-4.18a2 2 0 0 0 0-2.82Z" />
           <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
         </svg>
       )
     case 'contenido':
       return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="4" y="3" width="16" height="18" rx="2.5" />
           <path d="M8 8h8M8 12h8M8 16h5" />
         </svg>
       )
     case 'finanzas':
       return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M12 3v18" />
           <path d="M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3" />
         </svg>
@@ -70,7 +111,7 @@ function SidebarNavIcon({ tabId }) {
     case 'cuenta':
     default:
       return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="3.8" />
           <path d="M5 20a7 7 0 0 1 14 0" />
         </svg>
@@ -80,7 +121,7 @@ function SidebarNavIcon({ tabId }) {
 
 function ExternalPageIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
       <path d="M15 3h6v6" />
       <path d="M10 14 21 3" />
@@ -90,7 +131,7 @@ function ExternalPageIcon() {
 
 function LogoutIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M10 17l5-5-5-5" />
       <path d="M15 12H3" />
       <path d="M12 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" />
@@ -120,6 +161,16 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   const [errorMsg, setErrorMsg] = useState('')
   const [loading, setLoading] = useState(Boolean(hasApi && token))
   const [confirmDeleteKey, setConfirmDeleteKey] = useState(null)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+
+  useEffect(() => {
+    if (!logoutConfirmOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLogoutConfirmOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [logoutConfirmOpen])
 
   const [categories, setCategories] = useState(initialCategories)
   const [servicesList, setServicesList] = useState(initialServices)
@@ -137,6 +188,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
   const [txType, setTxType] = useState('income')
   const [txServiceId, setTxServiceId] = useState('')
+  const [txExpenseWhat, setTxExpenseWhat] = useState('')
   const [txAmount, setTxAmount] = useState('')
   const [txDate, setTxDate] = useState(() => todayIso())
   const [txDesc, setTxDesc] = useState('')
@@ -302,7 +354,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       return (
         <button
           type="button"
-          className="admin-action-btn"
+          className={`admin-danger-btn ${compact ? 'is-compact' : ''}`}
           onClick={() => setConfirmDeleteKey(confirmKey)}
         >
           Eliminar
@@ -311,54 +363,22 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
     }
 
     return (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: compact ? '6px' : '8px',
-        }}
-      >
-        <span
-          style={{
-            color: '#f28b75',
-            fontWeight: 600,
-            fontSize: compact ? '0.84rem' : '0.88rem',
-          }}
-        >
-          ¿Seguro?
-        </span>
+      <span className={`admin-confirm-inline ${compact ? 'is-compact' : ''}`}>
+        <span className="admin-confirm-inline-text">¿Seguro?</span>
         <button
           type="button"
+          className="admin-confirm-yes"
           onClick={() => {
             setConfirmDeleteKey(null)
             onConfirm()
-          }}
-          style={{
-            background: '#d95b43',
-            color: '#fff',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            borderRadius: '999px',
-            padding: compact ? '5px 11px' : '6px 13px',
-            fontWeight: 600,
-            fontSize: compact ? '0.82rem' : '0.84rem',
-            cursor: 'pointer',
           }}
         >
           Sí
         </button>
         <button
           type="button"
+          className="admin-confirm-no"
           onClick={() => setConfirmDeleteKey(null)}
-          style={{
-            background: 'rgba(255, 255, 255, 0.08)',
-            color: '#e8eef0',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
-            borderRadius: '999px',
-            padding: compact ? '5px 11px' : '6px 13px',
-            fontWeight: 600,
-            fontSize: compact ? '0.82rem' : '0.84rem',
-            cursor: 'pointer',
-          }}
         >
           No
         </button>
@@ -385,7 +405,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         )
       }
       notifyCatalogUpdated()
-      showNotice('Visibilidad del servicio actualizada en la página.')
+      showNotice(
+        nextActive
+          ? `Listo: ${target.name} ya se ve en la página.`
+          : `Listo: ${target.name} ya no se ve en la página.`
+      )
     } catch (err) {
       handleApiError(err, 'No se pudo actualizar la visibilidad del servicio.')
     }
@@ -399,7 +423,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       setServicesList((prev) => prev.filter((s) => s.id !== id))
       if (editingService?.id === id) setEditingService(null)
       notifyCatalogUpdated()
-      showNotice('Servicio eliminado.')
+      showNotice('Listo: servicio eliminado de la página.')
     } catch (err) {
       handleApiError(err, 'No se pudo eliminar el servicio.')
     }
@@ -416,6 +440,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       active: true,
       isNew: true,
     })
+    scrollToServiceForm()
   }
 
   function openEditService(service) {
@@ -424,6 +449,18 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       price: service.price ?? '',
       unit: service.unit || '',
       isNew: false,
+    })
+    scrollToServiceForm()
+  }
+
+  function scrollToServiceForm() {
+    requestAnimationFrame(() => {
+      const form = document.querySelector('.admin-service-form')
+      if (form) {
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     })
   }
 
@@ -465,13 +502,17 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       )
       notifyCatalogUpdated()
       setEditingService(null)
-      showNotice('Servicio guardado y actualizado en la página.')
+      showNotice('Listo: servicio guardado y actualizado en la página.')
     } catch (err) {
       handleApiError(err, 'No se pudo guardar el servicio.')
     }
   }
 
-  async function handleSaveSite(sectionLabel, nextSiteOverride = null) {
+  async function handleSaveSite(
+    sectionLabel,
+    nextSiteOverride = null,
+    doneMessage = null
+  ) {
     const payload = nextSiteOverride || siteForm
     try {
       if (hasApi && token) {
@@ -479,7 +520,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         setSiteForm(updated)
       }
       notifyCatalogUpdated()
-      showNotice(`${sectionLabel} guardado y actualizado en la página.`)
+      showNotice(doneMessage || `Listo: ${sectionLabel} guardado en la página.`)
     } catch (err) {
       handleApiError(err, `No se pudo guardar ${sectionLabel.toLowerCase()}.`)
     }
@@ -511,7 +552,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
     const nextSocials = (siteForm.socials || []).filter((item) => item.id !== id)
     const nextSite = { ...siteForm, socials: nextSocials }
     setSiteForm(nextSite)
-    await handleSaveSite('Red social eliminada', nextSite)
+    await handleSaveSite(
+      'Red social eliminada',
+      nextSite,
+      'Listo: red social eliminada de la página.'
+    )
   }
 
   function handleServiceSelectInTx(value) {
@@ -527,12 +572,28 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   async function handleAddMovement(e) {
     e.preventDefault()
     const amountNum = Number(txAmount)
-    if (!txDesc.trim() || !amountNum || amountNum <= 0) return
+    if (!amountNum || amountNum <= 0) {
+      setStatusMsg('')
+      setErrorMsg('Escribe un monto mayor a 0 para guardar el movimiento.')
+      return
+    }
+
+    const desc = txDesc.trim()
+    const expenseWhat = txExpenseWhat.trim()
+    const title =
+      txType === 'expense'
+        ? ([expenseWhat, desc].filter(Boolean).join(' · ').slice(0, 160) || 'Gasto')
+        : desc
+    if (!title) {
+      setStatusMsg('')
+      setErrorMsg('Escribe la descripción del ingreso para poder guardarlo.')
+      return
+    }
 
     const payload = {
       type: txType,
-      serviceId: txServiceId,
-      title: txDesc.trim(),
+      serviceId: txType === 'income' ? txServiceId : '',
+      title,
       amount: amountNum,
       date: txDate || todayIso(),
     }
@@ -551,9 +612,14 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       }
       setMovements((prev) => [created, ...prev])
       setTxServiceId('')
+      setTxExpenseWhat('')
       setTxAmount('')
       setTxDesc('')
-      showNotice(txType === 'income' ? 'Ingreso guardado.' : 'Gasto guardado.')
+      showNotice(
+        txType === 'income'
+          ? 'Listo: ingreso guardado y sumado al resumen.'
+          : 'Listo: gasto guardado y restado del resumen.'
+      )
     } catch (err) {
       handleApiError(err, 'No se pudo registrar el movimiento.')
     }
@@ -566,7 +632,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         await loadFinanceSummary(rangeDays)
       }
       setMovements((prev) => prev.filter((m) => m.id !== id))
-      showNotice('Movimiento eliminado.')
+      showNotice('Listo: movimiento eliminado.')
     } catch (err) {
       handleApiError(err, 'No se pudo eliminar el movimiento.')
     }
@@ -599,7 +665,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         })
         onSessionUpdate?.(updatedSession)
       }
-      showNotice('Perfil actualizado.')
+      showNotice('Listo: perfil actualizado.')
     } catch (err) {
       handleApiError(err, 'No se pudo actualizar el perfil.')
     }
@@ -622,7 +688,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
       setCurrentPass('')
       setNewPass('')
       setRepeatPass('')
-      showNotice('Contraseña actualizada correctamente.')
+      showNotice('Listo: contraseña actualizada correctamente.')
     } catch (err) {
       handleApiError(err, 'No se pudo cambiar la contraseña.')
     }
@@ -634,10 +700,22 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   }
 
   const activeCount = servicesList.filter((s) => s.active).length
-  const currentTabTitle = TABS.find((t) => t.id === activeTab)?.label || 'Resumen'
+  const currentTab = TABS.find((t) => t.id === activeTab) || TABS[0]
+  const currentTabTitle = currentTab.label
   const summaryStats = summaryData.summary
   const topServices = summaryData.topServices
   const chartDays = summaryData.chartDays
+  const recentChartDays = chartDays.slice(-5)
+  const hasActiveFilters = Boolean(
+    filterFrom || filterTo || filterType !== 'all' || filterQuery.trim()
+  )
+
+  function clearMovementFilters() {
+    setFilterFrom('')
+    setFilterTo('')
+    setFilterType('all')
+    setFilterQuery('')
+  }
 
   return (
     <div className="admin-shell">
@@ -653,6 +731,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 key={tab.id}
                 type="button"
                 className={`admin-nav-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
                 onClick={() => {
                   setActiveTab(tab.id)
                   setConfirmDeleteKey(null)
@@ -679,7 +758,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           <button
             type="button"
             className="admin-foot-link"
-            onClick={onLogout}
+            onClick={() => setLogoutConfirmOpen(true)}
           >
             <LogoutIcon />
             <span>Cerrar sesión</span>
@@ -702,35 +781,52 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           </div>
         </header>
 
-        {loading && <p className="admin-notice">Cargando información del taller...</p>}
-        {statusMsg && <p className="admin-notice">{statusMsg}</p>}
-        {errorMsg && (
-          <p
-            className="admin-notice"
-            role="alert"
-            style={{
-              background: 'rgba(220, 38, 38, 0.16)',
-              borderColor: 'rgba(248, 113, 113, 0.4)',
-              color: '#fecaca',
-            }}
-          >
-            {errorMsg}
+        {loading && (
+          <p className="admin-notice is-loading" role="status">
+            Cargando la información del taller...
           </p>
+        )}
+        {statusMsg && (
+          <p className="admin-notice is-success" role="status">
+            <span aria-hidden="true">✓</span>
+            <span>{statusMsg}</span>
+          </p>
+        )}
+        {errorMsg && (
+          <p className="admin-notice is-error" role="alert">
+            <span aria-hidden="true">!</span>
+            <span>{errorMsg}</span>
+          </p>
+        )}
+
+        {!loading && (
+          <div className="admin-guide" role="note">
+            <span className="admin-guide-icon" aria-hidden="true">
+              <SidebarNavIcon tabId={activeTab} />
+            </span>
+            <p className="admin-guide-text">
+              <strong>{currentTab.hintTitle}</strong> {currentTab.hintBody}
+            </p>
+          </div>
         )}
 
         {activeTab === 'resumen' && (
           <>
             <div className="admin-subbar">
               <p className="admin-subbar-text">
-                Hola, {profile.name}. Así va el taller.
+                Hola, {profile.name}.{' '}
+                {rangeDays === 1
+                  ? 'Este es el resumen de hoy.'
+                  : `Este es el resumen de los últimos ${rangeDays} días.`}
               </p>
 
-              <div className="admin-range-group">
+              <div className="admin-range-group" role="group" aria-label="Periodo del resumen">
                 {[1, 7, 30].map((days) => (
                   <button
                     key={days}
                     type="button"
                     className={`admin-range-btn ${rangeDays === days ? 'is-active' : ''}`}
+                    aria-pressed={rangeDays === days}
                     onClick={() => handleRangeChange(days)}
                   >
                     {days === 1 ? 'Hoy' : `${days} días`}
@@ -740,19 +836,19 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
             </div>
 
             <div className="admin-kpis">
-              <article className="glass admin-kpi-card">
+              <article className="glass admin-kpi-card is-income">
                 <span className="admin-kpi-label">↗ Ingresos</span>
                 <p className="admin-kpi-value">{formatCop(summaryStats.income)}</p>
                 <span className="admin-kpi-meta">{summaryStats.incomeCount} movimientos</span>
               </article>
 
-              <article className="glass admin-kpi-card">
+              <article className="glass admin-kpi-card is-expense">
                 <span className="admin-kpi-label">↘ Gastos</span>
                 <p className="admin-kpi-value">{formatCop(summaryStats.expense)}</p>
                 <span className="admin-kpi-meta">{summaryStats.expenseCount} movimientos</span>
               </article>
 
-              <article className="glass admin-kpi-card is-accent">
+              <article className="glass admin-kpi-card is-utility">
                 <span className="admin-kpi-label">$ Utilidad</span>
                 <p className="admin-kpi-value">{formatCop(summaryStats.utility)}</p>
                 <span className="admin-kpi-meta">{summaryStats.margin}% de margen</span>
@@ -764,20 +860,20 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 <div className="admin-card-head">
                   <h2 className="admin-card-title">Ingresos y gastos</h2>
                   <div className="admin-chart-legend">
-                    <span>
+                    <span className="admin-legend-income">
                       <i className="admin-dot-income" />
                       Ingresos
                     </span>
-                    <span>
+                    <span className="admin-legend-expense">
                       <i className="admin-dot-expense" />
                       Gastos
                     </span>
-                    <span>Últimos 14 días</span>
+                    <span>Últimos 5 días</span>
                   </div>
                 </div>
 
                 <div className="admin-bars" aria-label="Gráfico de ingresos y gastos">
-                  {chartDays.map((d) => (
+                  {recentChartDays.map((d) => (
                     <div key={d.label} className="admin-bar-col">
                       <div className="admin-bar-pair">
                         <span
@@ -808,11 +904,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                         <Plus size={16} />
                       </span>
                       <span>
-                        <span className="admin-quick-title">Registrar ingreso o gasto</span>
-                        <span className="admin-quick-sub">Anota un movimiento del día</span>
+                        <span className="admin-quick-title">Anotar ingreso o gasto</span>
+                        <span className="admin-quick-sub">Registra el dinero que entra o sale</span>
                       </span>
                     </span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={18} />
                   </button>
 
                   <button
@@ -825,11 +921,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                         <SidebarNavIcon tabId="servicios" />
                       </span>
                       <span>
-                        <span className="admin-quick-title">Gestionar servicios</span>
-                        <span className="admin-quick-sub">Precios y disponibilidad</span>
+                        <span className="admin-quick-title">Editar servicios y precios</span>
+                        <span className="admin-quick-sub">Elige qué se ve en la página</span>
                       </span>
                     </span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={18} />
                   </button>
 
                   <button
@@ -842,11 +938,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                         <ExternalPageIcon />
                       </span>
                       <span>
-                        <span className="admin-quick-title">Ver la página</span>
-                        <span className="admin-quick-sub">Como la ven tus clientes</span>
+                        <span className="admin-quick-title">Ver mi página</span>
+                        <span className="admin-quick-sub">Mírala como la ven tus clientes</span>
                       </span>
                     </span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={18} />
                   </button>
                 </div>
               </article>
@@ -866,37 +962,56 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 </div>
 
                 <div className="admin-tx-list">
-                  {movements.slice(0, 6).map((m) => (
-                    <div key={m.id} className="admin-tx-row">
-                      <div className="admin-tx-left">
-                        <span
-                          className={`admin-tx-badge ${m.type === 'expense' ? 'is-expense' : ''}`}
-                        >
-                          {m.type === 'income' ? '↗' : '↘'}
-                        </span>
-                        <div>
-                          <span className="admin-tx-title">{m.title}</span>
-                          <span className="admin-tx-sub">
-                            {m.labelDate} · {m.type === 'income' ? 'Ingreso' : 'Gasto'}
+                  {movements.length === 0 ? (
+                    <p className="admin-empty">
+                      Todavía no hay movimientos. Anótalos en la pestaña Finanzas.
+                    </p>
+                  ) : (
+                    movements.slice(0, 6).map((m) => (
+                      <div key={m.id} className="admin-tx-row">
+                        <div className="admin-tx-left">
+                          <span
+                            className={`admin-tx-badge ${m.type === 'expense' ? 'is-expense' : ''}`}
+                          >
+                            {m.type === 'income' ? '↗' : '↘'}
                           </span>
+                          <div>
+                            <span className="admin-tx-title">{m.title}</span>
+                            <span className="admin-tx-sub">
+                              {m.labelDate} ·{' '}
+                              <span
+                                className={`admin-tx-type ${
+                                  m.type === 'income' ? 'is-income' : 'is-expense'
+                                }`}
+                              >
+                                {m.type === 'income' ? 'Ingreso' : 'Gasto'}
+                              </span>
+                            </span>
+                          </div>
                         </div>
+                        <span
+                          className={`admin-tx-amount ${m.type === 'income' ? 'is-income' : 'is-expense'}`}
+                        >
+                          {m.type === 'income' ? '+' : '-'}
+                          {formatCop(m.amount)}
+                        </span>
                       </div>
-                      <span
-                        className={`admin-tx-amount ${m.type === 'income' ? 'is-income' : 'is-expense'}`}
-                      >
-                        {m.type === 'income' ? '+' : '-'}
-                        {formatCop(m.amount)}
-                      </span>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </article>
 
               <article className="glass admin-card">
-                <h2 className="admin-card-title">Lo que más vende ({rangeDays} días)</h2>
+                <h2 className="admin-card-title">
+                  {rangeDays === 1
+                    ? 'Lo que más vendió hoy'
+                    : `Lo que más vende en ${rangeDays} días`}
+                </h2>
                 <div className="admin-top-list">
                   {topServices.length === 0 ? (
-                    <p className="admin-subbar-text">Sin ingresos registrados en este periodo.</p>
+                    <p className="admin-empty">
+                      Todavía no hay ingresos registrados en este periodo.
+                    </p>
                   ) : (
                     topServices.map((item) => (
                       <div key={item.name} className="admin-top-row">
@@ -920,22 +1035,25 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           <>
             <div className="admin-subbar">
               <p className="admin-subbar-text">
-                Lo que cambies aquí se actualiza en la página. {activeCount} de{' '}
-                {servicesList.length} visibles.
+                Ahora se ven <strong>{activeCount}</strong> de{' '}
+                <strong>{servicesList.length}</strong> servicios en la página.
               </p>
 
               <button
                 type="button"
-                className="btn btn-glass btn-sm"
+                className="btn btn-lime btn-sm"
                 onClick={openNewService}
               >
-                <Plus size={15} />
+                <Plus size={17} />
                 <span>Nuevo servicio</span>
               </button>
             </div>
 
             {editingService && (
-              <form className="glass admin-card" onSubmit={saveServiceForm}>
+              <form
+                className="glass admin-card admin-service-form"
+                onSubmit={saveServiceForm}
+              >
                 <div className="admin-card-head">
                   <h2 className="admin-card-title">
                     {editingService.isNew ? 'Nuevo servicio' : 'Editar servicio'}
@@ -946,15 +1064,21 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                     onClick={() => setEditingService(null)}
                     aria-label="Cerrar formulario"
                   >
-                    <Close size={16} />
+                    <Close size={18} />
                   </button>
                 </div>
 
+                <p className="admin-form-note">
+                  Escribe el nombre y el precio en pesos. Si dejas el precio vacío,
+                  en la página aparece como “A cotizar”.
+                </p>
+
                 <div className="admin-inline-2">
                   <label className="admin-field">
-                    <span>Nombre</span>
+                    <span>Nombre del servicio</span>
                     <input
                       type="text"
+                      placeholder="Ej. Cambio de pastillas de freno"
                       value={editingService.name}
                       onChange={(e) =>
                         setEditingService({ ...editingService, name: e.target.value })
@@ -985,10 +1109,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
                 <div className="admin-inline-2">
                   <label className="admin-field">
-                    <span>Precio (vacío = A cotizar)</span>
+                    <span>Precio en pesos (vacío = A cotizar)</span>
                     <input
                       type="number"
                       min="0"
+                      placeholder="Ej. 25000"
                       value={editingService.price}
                       onChange={(e) =>
                         setEditingService({ ...editingService, price: e.target.value })
@@ -997,9 +1122,10 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   </label>
 
                   <label className="admin-field">
-                    <span>Unidad opcional (ej. c/u)</span>
+                    <span>Unidad (opcional, ej. c/u)</span>
                     <input
                       type="text"
+                      placeholder="Ej. c/u"
                       value={editingService.unit}
                       onChange={(e) =>
                         setEditingService({ ...editingService, unit: e.target.value })
@@ -1009,12 +1135,12 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 </div>
 
                 <div className="admin-row-actions">
-                  <button type="submit" className="btn btn-lime btn-sm">
+                  <button type="submit" className="btn btn-lime admin-save-btn">
                     Guardar servicio
                   </button>
                   <button
                     type="button"
-                    className="btn btn-glass btn-sm"
+                    className="btn btn-glass"
                     onClick={() => setEditingService(null)}
                   >
                     Cancelar
@@ -1025,79 +1151,100 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
             <article className="glass admin-card">
               <label className="admin-field admin-search">
+                <span>Buscar servicio</span>
                 <input
                   type="search"
-                  placeholder="Buscar servicio"
+                  placeholder="Nombre o categoría"
                   value={serviceSearch}
                   onChange={(e) => setServiceSearch(e.target.value)}
                 />
               </label>
 
-              <div className="admin-table-wrap">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Servicio</th>
-                      <th>Categoría</th>
-                      <th>Precio</th>
-                      <th>Visible</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visibleServices.map((service) => (
-                      <tr key={service.id}>
-                        <td>
-                          <div className="admin-service-cell">
-                            {service.image && (
-                              <img
-                                src={service.image}
-                                alt={service.name}
-                                className="admin-service-thumb"
-                              />
-                            )}
-                            <span>{service.name}</span>
-                          </div>
-                        </td>
-                        <td>
-                          <span className="admin-cat-pill">{service.category}</span>
-                        </td>
-                        <td>
-                          <span className="admin-price-text">
-                            {formatServicePrice(service)}
-                          </span>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className={`admin-switch ${service.active ? 'is-on' : ''}`}
-                            aria-pressed={Boolean(service.active)}
-                            aria-label={`Visible ${service.name}`}
-                            onClick={() => toggleServiceActive(service.id)}
-                          >
-                            <span />
-                          </button>
-                        </td>
-                        <td>
-                          <div className="admin-row-actions">
+              {visibleServices.length === 0 ? (
+                <div className="admin-empty">
+                  <p>No se encontró ningún servicio con ese nombre.</p>
+                  <button
+                    type="button"
+                    className="btn btn-glass btn-sm"
+                    onClick={() => setServiceSearch('')}
+                  >
+                    Borrar búsqueda
+                  </button>
+                </div>
+              ) : (
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th className="admin-col-service">Servicio</th>
+                        <th className="admin-col-category">Categoría</th>
+                        <th className="admin-col-price">Precio</th>
+                        <th className="admin-col-visible">Se ve en la página</th>
+                        <th className="admin-col-actions">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleServices.map((service) => (
+                        <tr key={service.id}>
+                          <td className="admin-col-service">
+                            <div className="admin-service-cell">
+                              {service.image && (
+                                <img
+                                  src={service.image}
+                                  alt={service.name}
+                                  className="admin-service-thumb"
+                                />
+                              )}
+                              <span>{service.name}</span>
+                            </div>
+                          </td>
+                          <td className="admin-col-category">
+                            <span className="admin-cat-pill">{service.category}</span>
+                          </td>
+                          <td className="admin-col-price">
+                            <span className="admin-price-text">
+                              {formatServicePrice(service)}
+                            </span>
+                          </td>
+                          <td className="admin-col-visible">
+                            <span
+                              className={`admin-visible-label ${
+                                service.active ? 'is-on' : 'is-off'
+                              }`}
+                            >
+                              {service.active ? 'Se ve' : 'No se ve'}
+                            </span>
                             <button
                               type="button"
-                              className="admin-action-btn"
-                              onClick={() => openEditService(service)}
+                              className={`admin-switch ${service.active ? 'is-on' : ''}`}
+                              aria-pressed={Boolean(service.active)}
+                              aria-label={`Mostrar u ocultar ${service.name} en la página`}
+                              onClick={() => toggleServiceActive(service.id)}
                             >
-                              Editar
+                              <span />
                             </button>
-                            <ConfirmInline
-                              confirmKey={`service_${service.id}`}
-                              onConfirm={() => deleteService(service.id)}
-                            />
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                          </td>
+                          <td className="admin-col-actions">
+                            <div className="admin-row-actions">
+                              <button
+                                type="button"
+                                className="admin-action-btn"
+                                onClick={() => openEditService(service)}
+                              >
+                                Editar
+                              </button>
+                              <ConfirmInline
+                                confirmKey={`service_${service.id}`}
+                                onConfirm={() => deleteService(service.id)}
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </article>
           </>
         )}
@@ -1106,7 +1253,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           <>
             <div className="admin-subbar">
               <p className="admin-subbar-text">
-                Edita los textos y datos del negocio.
+                Estos son los textos, los datos y las redes de tu página.
               </p>
 
               <button
@@ -1114,6 +1261,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 className="btn btn-glass btn-sm"
                 onClick={() => onNavigate('/')}
               >
+                <ExternalPageIcon />
                 <span>Ver la página</span>
               </button>
             </div>
@@ -1123,10 +1271,17 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 className="glass admin-card"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  handleSaveSite('Portada e historia')
+                  handleSaveSite(
+                    'Portada e historia',
+                    null,
+                    'Listo: portada e historia guardadas en la página.'
+                  )
                 }}
               >
                 <h2 className="admin-card-title">Portada e historia</h2>
+                <p className="admin-form-note">
+                  Estos textos salen en la portada y en la sección “El taller”.
+                </p>
 
                 <label className="admin-field">
                   <span>Título de la portada</span>
@@ -1166,8 +1321,8 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   />
                 </label>
 
-                <div>
-                  <button type="submit" className="btn btn-glass btn-sm">
+                <div className="admin-form-actions">
+                  <button type="submit" className="btn btn-lime admin-save-btn">
                     Guardar textos
                   </button>
                 </div>
@@ -1177,10 +1332,17 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 className="glass admin-card"
                 onSubmit={(e) => {
                   e.preventDefault()
-                  handleSaveSite('Datos del negocio')
+                  handleSaveSite(
+                    'Datos del negocio',
+                    null,
+                    'Listo: datos del negocio guardados en la página.'
+                  )
                 }}
               >
                 <h2 className="admin-card-title">Datos del negocio</h2>
+                <p className="admin-form-note">
+                  Estos datos salen en Contacto y en el pie de la página.
+                </p>
 
                 <label className="admin-field">
                   <span>Dirección</span>
@@ -1209,6 +1371,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                     <span>Número de WhatsApp</span>
                     <input
                       type="text"
+                      inputMode="numeric"
                       value={siteForm.whatsapp || ''}
                       onChange={(e) =>
                         setSiteForm({
@@ -1244,12 +1407,12 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                     }
                   />
                   <span className="admin-field-hint">
-                    Lo usa el botón Cómo llegar.
+                    Lo usa el botón “Cómo llegar”.
                   </span>
                 </label>
 
-                <div>
-                  <button type="submit" className="btn btn-glass btn-sm">
+                <div className="admin-form-actions">
+                  <button type="submit" className="btn btn-lime admin-save-btn">
                     Guardar datos
                   </button>
                 </div>
@@ -1260,7 +1423,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
               className="glass admin-card"
               onSubmit={(e) => {
                 e.preventDefault()
-                handleSaveSite('Redes sociales')
+                handleSaveSite(
+                  'Redes sociales',
+                  null,
+                  'Listo: redes sociales guardadas en la página.'
+                )
               }}
             >
               <div className="admin-card-head">
@@ -1277,35 +1444,74 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
               <div className="admin-social-list">
                 {(siteForm.socials || []).map((soc) => {
-                  const isFacebook = soc.network === 'facebook'
+                  const isPreset = SOCIAL_NETWORKS.some(
+                    (item) => item.value === soc.network
+                  )
+                  const selectValue = isPreset ? soc.network : 'custom'
+                  const SocialIcon = getSocialIcon(soc.network)
                   const isActive = soc.active !== false
                   const confirmKey = `social_${soc.id}`
 
                   return (
-                    <div key={soc.id} className="admin-social-row">
+                    <div
+                      key={soc.id}
+                      className={`admin-social-row ${selectValue === 'custom' ? 'has-custom' : ''}`}
+                    >
                       <span
                         className={`admin-social-badge ${
-                          isFacebook ? 'is-facebook' : 'is-tiktok'
+                          isPreset ? `is-${soc.network}` : 'is-custom'
                         }`}
                         aria-hidden="true"
                       >
-                        {isFacebook ? <Facebook size={18} /> : <TikTok size={18} />}
+                        <SocialIcon size={18} />
                       </span>
 
                       <select
-                        value={soc.network || 'tiktok'}
-                        onChange={(e) =>
+                        className="admin-social-network"
+                        value={selectValue}
+                        onChange={(e) => {
+                          const value = e.target.value
+                          if (value === 'custom') {
+                            updateSocialRow(soc.id, { network: 'custom', label: '' })
+                            return
+                          }
+                          const preset = SOCIAL_NETWORKS.find(
+                            (item) => item.value === value
+                          )
                           updateSocialRow(soc.id, {
-                            network: e.target.value,
-                            label: e.target.value === 'facebook' ? 'Facebook' : 'TikTok',
+                            network: value,
+                            label: preset?.label || value,
                           })
-                        }
+                        }}
                       >
-                        <option value="tiktok">TikTok</option>
-                        <option value="facebook">Facebook</option>
+                        {SOCIAL_NETWORKS.map((network) => (
+                          <option key={network.value} value={network.value}>
+                            {network.label}
+                          </option>
+                        ))}
+                        <option value="custom">Otra red</option>
                       </select>
 
+                      {selectValue === 'custom' && (
+                        <input
+                          className="admin-social-custom"
+                          type="text"
+                          placeholder="Nombre de la red (ej. LinkedIn)"
+                          aria-label="Nombre de la red social"
+                          maxLength={40}
+                          value={soc.label || ''}
+                          onChange={(e) => {
+                            const label = e.target.value
+                            updateSocialRow(soc.id, {
+                              label,
+                              network: slugifyNetwork(label) || 'custom',
+                            })
+                          }}
+                        />
+                      )}
+
                       <input
+                        className="admin-social-handle"
                         type="text"
                         placeholder="Usuario o handle"
                         value={soc.handle || ''}
@@ -1315,6 +1521,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                       />
 
                       <input
+                        className="admin-social-url"
                         type="url"
                         placeholder="https://..."
                         value={soc.url || ''}
@@ -1336,54 +1543,24 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                       </button>
 
                       {confirmDeleteKey === confirmKey ? (
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                          }}
-                        >
-                          <span
-                            style={{
-                              color: '#f28b75',
-                              fontWeight: 600,
-                              fontSize: '0.84rem',
-                            }}
-                          >
+                        <span className="admin-social-confirm">
+                          <span className="admin-social-confirm-text">
                             ¿Seguro?
                           </span>
                           <button
                             type="button"
+                            className="admin-social-confirm-yes"
                             onClick={() => {
                               setConfirmDeleteKey(null)
                               removeSocialRow(soc.id)
-                            }}
-                            style={{
-                              background: '#d95b43',
-                              color: '#fff',
-                              border: '1px solid rgba(255, 255, 255, 0.14)',
-                              borderRadius: '999px',
-                              padding: '5px 11px',
-                              fontWeight: 600,
-                              fontSize: '0.82rem',
-                              cursor: 'pointer',
                             }}
                           >
                             Sí
                           </button>
                           <button
                             type="button"
+                            className="admin-social-confirm-no"
                             onClick={() => setConfirmDeleteKey(null)}
-                            style={{
-                              background: 'rgba(255, 255, 255, 0.08)',
-                              color: '#e8eef0',
-                              border: '1px solid rgba(255, 255, 255, 0.16)',
-                              borderRadius: '999px',
-                              padding: '5px 11px',
-                              fontWeight: 600,
-                              fontSize: '0.82rem',
-                              cursor: 'pointer',
-                            }}
                           >
                             No
                           </button>
@@ -1395,7 +1572,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                           aria-label="Eliminar red social"
                           onClick={() => setConfirmDeleteKey(confirmKey)}
                         >
-                          <Close size={15} />
+                          <span>Eliminar</span>
                         </button>
                       )}
                     </div>
@@ -1403,8 +1580,8 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 })}
               </div>
 
-              <div>
-                <button type="submit" className="btn btn-glass btn-sm">
+              <div className="admin-form-actions">
+                <button type="submit" className="btn btn-lime admin-save-btn">
                   Guardar redes
                 </button>
               </div>
@@ -1415,17 +1592,17 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         {activeTab === 'finanzas' && (
           <>
             <div className="admin-kpis">
-              <article className="glass admin-kpi-card">
+              <article className="glass admin-kpi-card is-income">
                 <span className="admin-kpi-label">↗ Ingresos del filtro</span>
                 <p className="admin-kpi-value">{formatCop(totals.income)}</p>
               </article>
 
-              <article className="glass admin-kpi-card">
+              <article className="glass admin-kpi-card is-expense">
                 <span className="admin-kpi-label">↘ Gastos del filtro</span>
                 <p className="admin-kpi-value">{formatCop(totals.expense)}</p>
               </article>
 
-              <article className="glass admin-kpi-card is-accent">
+              <article className="glass admin-kpi-card is-utility">
                 <span className="admin-kpi-label">$ Utilidad</span>
                 <p className="admin-kpi-value">{formatCop(totals.utility)}</p>
               </article>
@@ -1438,37 +1615,53 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 <div className="admin-type-toggle">
                   <button
                     type="button"
-                    className={`admin-type-btn ${txType === 'income' ? 'is-active' : ''}`}
+                    className={`admin-type-btn is-income ${
+                      txType === 'income' ? 'is-active' : ''
+                    }`}
                     onClick={() => setTxType('income')}
                   >
                     ↗ Ingreso
                   </button>
                   <button
                     type="button"
-                    className={`admin-type-btn ${txType === 'expense' ? 'is-active' : ''}`}
+                    className={`admin-type-btn is-expense ${
+                      txType === 'expense' ? 'is-active' : ''
+                    }`}
                     onClick={() => setTxType('expense')}
                   >
                     ↘ Gasto
                   </button>
                 </div>
 
-                <label className="admin-field">
-                  <span>Servicio (opcional)</span>
-                  <select
-                    value={txServiceId}
-                    onChange={(e) => handleServiceSelectInTx(e.target.value)}
-                  >
-                    <option value="">Sin servicio</option>
-                    {servicesList.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="admin-field-hint">
-                    Llena el monto y la descripción por ti.
-                  </span>
-                </label>
+                {txType === 'income' ? (
+                  <label className="admin-field">
+                    <span>Servicio (opcional)</span>
+                    <select
+                      value={txServiceId}
+                      onChange={(e) => handleServiceSelectInTx(e.target.value)}
+                    >
+                      <option value="">Sin servicio</option>
+                      {servicesList.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="admin-field-hint">
+                      Llena el monto y la descripción por ti.
+                    </span>
+                  </label>
+                ) : (
+                  <label className="admin-field">
+                    <span>¿En qué fue el gasto? (opcional)</span>
+                    <input
+                      type="text"
+                      placeholder="Ej. Repuestos, herramientas, servicios públicos"
+                      value={txExpenseWhat}
+                      onChange={(e) => setTxExpenseWhat(e.target.value)}
+                    />
+                  </label>
+                )}
 
                 <div className="admin-inline-2">
                   <label className="admin-field">
@@ -1495,19 +1688,25 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 </div>
 
                 <label className="admin-field">
-                  <span>Descripción</span>
+                  <span>
+                    Descripción{txType === 'expense' ? ' (opcional)' : ''}
+                  </span>
                   <input
                     type="text"
-                    placeholder="Ej. Mantenimiento bicicleta"
+                    placeholder={
+                      txType === 'expense'
+                        ? 'Detalle adicional del gasto'
+                        : 'Ej. Mantenimiento bicicleta'
+                    }
                     value={txDesc}
                     onChange={(e) => setTxDesc(e.target.value)}
-                    required
+                    required={txType !== 'expense'}
                   />
                 </label>
 
                 <button
                   type="submit"
-                  className="btn btn-lime btn-block"
+                  className="btn btn-lime btn-block admin-save-btn"
                 >
                   {txType === 'income' ? 'Guardar ingreso' : 'Guardar gasto'}
                 </button>
@@ -1567,38 +1766,80 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   </label>
                 </div>
 
+                {hasActiveFilters && (
+                  <div className="admin-filters-foot">
+                    <span>
+                      Mostrando {filteredMovements.length} de {movements.length}{' '}
+                      movimientos.
+                    </span>
+                    <button
+                      type="button"
+                      className="admin-clear-filters"
+                      onClick={clearMovementFilters}
+                    >
+                      Limpiar filtros
+                    </button>
+                  </div>
+                )}
+
                 <div className="admin-tx-list">
-                  {filteredMovements.map((m) => (
-                    <div key={m.id} className="admin-tx-row">
-                      <div className="admin-tx-left">
-                        <span
-                          className={`admin-tx-badge ${m.type === 'expense' ? 'is-expense' : ''}`}
+                  {filteredMovements.length === 0 ? (
+                    <div className="admin-empty">
+                      <p>
+                        {movements.length === 0
+                          ? 'Todavía no has anotado ingresos ni gastos. Usa el formulario de la izquierda para registrar el primero.'
+                          : 'No hay movimientos que coincidan con esos filtros.'}
+                      </p>
+                      {hasActiveFilters && (
+                        <button
+                          type="button"
+                          className="admin-clear-filters"
+                          onClick={clearMovementFilters}
                         >
-                          {m.type === 'income' ? '↗' : '↘'}
-                        </span>
-                        <div>
-                          <span className="admin-tx-title">{m.title}</span>
-                          <span className="admin-tx-sub">
-                            {m.labelDate} · {m.type === 'income' ? 'Ingreso' : 'Gasto'}
+                          Quitar filtros
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    filteredMovements.map((m) => (
+                      <div key={m.id} className="admin-tx-row">
+                        <div className="admin-tx-left">
+                          <span
+                            className={`admin-tx-badge ${m.type === 'expense' ? 'is-expense' : ''}`}
+                          >
+                            {m.type === 'income' ? '↗' : '↘'}
                           </span>
+                          <div>
+                            <span className="admin-tx-title">{m.title}</span>
+                            <span className="admin-tx-sub">
+                              {m.labelDate} ·{' '}
+                              <span
+                                className={`admin-tx-type ${
+                                  m.type === 'income' ? 'is-income' : 'is-expense'
+                                }`}
+                              >
+                                {m.type === 'income' ? 'Ingreso' : 'Gasto'}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="admin-tx-right">
+                          <span
+                            className={`admin-tx-amount ${m.type === 'income' ? 'is-income' : 'is-expense'}`}
+                          >
+                            {m.type === 'income' ? '+' : '-'}
+                            {formatCop(m.amount)}
+                          </span>
+                          <ConfirmInline
+                            confirmKey={`tx_${m.id}`}
+                            onConfirm={() => handleDeleteMovement(m.id)}
+                            compact
+                          />
                         </div>
                       </div>
-
-                      <div className="admin-tx-right">
-                        <span
-                          className={`admin-tx-amount ${m.type === 'income' ? 'is-income' : 'is-expense'}`}
-                        >
-                          {m.type === 'income' ? '+' : '-'}
-                          {formatCop(m.amount)}
-                        </span>
-                        <ConfirmInline
-                          confirmKey={`tx_${m.id}`}
-                          onConfirm={() => handleDeleteMovement(m.id)}
-                          compact
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </article>
             </div>
@@ -1608,6 +1849,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         {activeTab === 'cuenta' && (
           <div className="admin-grid-2">
             <form className="glass admin-card" onSubmit={handleSaveProfile}>
+              <h2 className="admin-card-title">Tus datos</h2>
               <div className="admin-user-chip">
                 <span className="admin-avatar">
                   {(profile.name || 'A').charAt(0).toUpperCase()}
@@ -1637,8 +1879,8 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 />
               </label>
 
-              <div>
-                <button type="submit" className="btn btn-glass btn-sm">
+              <div className="admin-form-actions">
+                <button type="submit" className="btn btn-lime admin-save-btn">
                   Guardar perfil
                 </button>
               </div>
@@ -1675,8 +1917,13 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   />
                 </label>
 
-                <div>
-                  <button type="submit" className="btn btn-glass btn-sm">
+                <p className="admin-form-note">
+                  Para cambiar la contraseña, escribe primero la que usas hoy y luego
+                  la nueva dos veces.
+                </p>
+
+                <div className="admin-form-actions">
+                  <button type="submit" className="btn btn-lime admin-save-btn">
                     Cambiar contraseña
                   </button>
                 </div>
@@ -1688,7 +1935,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 <button
                   type="button"
                   className="admin-quick-item"
-                  onClick={onLogout}
+                  onClick={() => setLogoutConfirmOpen(true)}
                 >
                   <span>
                     <span className="admin-quick-title">Cerrar sesión</span>
@@ -1710,6 +1957,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
               key={tab.id}
               type="button"
               className={`admin-mobile-btn ${activeTab === tab.id ? 'is-active' : ''}`}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
               onClick={() => {
                 setActiveTab(tab.id)
                 setConfirmDeleteKey(null)
@@ -1723,6 +1971,49 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           ))}
         </nav>
       </div>
+
+      {logoutConfirmOpen && (
+        <div
+          className="admin-modal-backdrop"
+          role="presentation"
+          onClick={() => setLogoutConfirmOpen(false)}
+        >
+          <div
+            className="glass admin-confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="logout-dialog-title"
+            aria-describedby="logout-dialog-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="logout-dialog-title" className="admin-card-title">
+              Cerrar sesión
+            </h2>
+            <p id="logout-dialog-desc" className="admin-confirm-text">
+              ¿Seguro que quieres cerrar sesión?
+            </p>
+            <div className="admin-confirm-actions">
+              <button
+                type="button"
+                className="admin-confirm-cancel"
+                onClick={() => setLogoutConfirmOpen(false)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="admin-confirm-logout"
+                onClick={() => {
+                  setLogoutConfirmOpen(false)
+                  onLogout()
+                }}
+              >
+                Sí, cerrar sesión
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

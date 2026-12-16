@@ -1,5 +1,5 @@
 import { useCatalog } from '../api/catalog'
-import { socialIcons } from '../lib/icons'
+import { getSocialIcon } from '../lib/icons'
 import { Clock, MapPin, Wrench } from './Icons'
 
 export default function Contact() {
@@ -51,8 +51,7 @@ export default function Contact() {
           {site.socials.length > 0 && (
             <div className="socials">
               {site.socials.map((social) => {
-                const Icon = socialIcons[social.network]
-                if (!Icon) return null
+                const Icon = getSocialIcon(social.network)
                 return (
                   <a
                     key={social.id}

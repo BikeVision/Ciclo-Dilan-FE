@@ -17,6 +17,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Archivos del agente (locales, no subir)
+.opencode/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

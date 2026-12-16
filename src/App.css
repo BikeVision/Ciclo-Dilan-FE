@@ -456,7 +456,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--faint);
 }
 
@@ -895,8 +895,8 @@ body.has-cart .fab {
 
 .facts span {
   display: block;
-  font-size: 12px;
-  color: var(--faint);
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .facts b {
@@ -941,6 +941,22 @@ body.has-cart .fab {
 .social.tiktok svg {
   color: #fff;
   filter: drop-shadow(1.5px 0 0 #fe2c55) drop-shadow(-1.5px 0 0 #25f4ee);
+}
+
+.social.instagram svg {
+  color: #e1306c;
+}
+
+.social.x svg {
+  color: #fff;
+}
+
+.social.youtube svg {
+  color: #ff0033;
+}
+
+.social:not(.facebook):not(.tiktok) svg {
+  flex-shrink: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -992,7 +1008,7 @@ body.has-cart .fab {
 }
 
 .map-label span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1147,9 +1163,9 @@ body.has-cart .fab {
 
   .tab {
     width: 100%;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .tab:last-child {
@@ -1246,10 +1262,10 @@ body.has-cart .fab {
   }
 
   .svc-actions .btn {
-    min-height: 40px;
+    min-height: 44px;
     min-width: 0;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 13.5px;
   }
 
   .steps,
@@ -1266,6 +1282,12 @@ body.has-cart .fab {
     top: 10px;
     left: 10px;
     font-size: 11px;
+  }
+
+  .map-label {
+    max-width: calc(100% - 32px);
+    white-space: normal;
+    line-height: 1.35;
   }
 
   .fab span {
