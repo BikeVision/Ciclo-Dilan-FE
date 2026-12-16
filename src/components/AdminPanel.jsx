@@ -78,6 +78,16 @@ function slugifyNetwork(value) {
     .slice(0, 40)
 }
 
+function isValidHttpUrl(value) {
+  if (!value) return true
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 function SidebarNavIcon({ tabId }) {
   switch (tabId) {
     case 'resumen':
@@ -514,6 +524,26 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
     doneMessage = null
   ) {
     const payload = nextSiteOverride || siteForm
+
+    if (payload.mapsUrl && !isValidHttpUrl(payload.mapsUrl)) {
+      setStatusMsg('')
+      setErrorMsg(
+        'El enlace de Google Maps debe empezar por http:// o https://. Revísalo e intenta de nuevo.'
+      )
+      return
+    }
+
+    const badSocial = (payload.socials || []).find(
+      (soc) => soc.url && !isValidHttpUrl(soc.url)
+    )
+    if (badSocial) {
+      setStatusMsg('')
+      setErrorMsg(
+        `El enlace de ${badSocial.label || badSocial.network || 'la red social'} debe empezar por http:// o https://. Revísalo e intenta de nuevo.`
+      )
+      return
+    }
+
     try {
       if (hasApi && token) {
         const updated = await updateAdminSite(token, payload)
@@ -1287,6 +1317,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <span>Título de la portada</span>
                   <input
                     type="text"
+                    maxLength={160}
                     value={siteForm.heroTitle || ''}
                     onChange={(e) =>
                       setSiteForm({ ...siteForm, heroTitle: e.target.value })
@@ -1314,6 +1345,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 <label className="admin-field">
                   <span>Historia del taller</span>
                   <textarea
+                    maxLength={2000}
                     value={siteForm.story || ''}
                     onChange={(e) =>
                       setSiteForm({ ...siteForm, story: e.target.value })
@@ -1348,6 +1380,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <span>Dirección</span>
                   <input
                     type="text"
+                    maxLength={200}
                     value={siteForm.address || ''}
                     onChange={(e) =>
                       setSiteForm({ ...siteForm, address: e.target.value })
@@ -1359,6 +1392,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <span>Ciudad</span>
                   <input
                     type="text"
+                    maxLength={120}
                     value={siteForm.city || ''}
                     onChange={(e) =>
                       setSiteForm({ ...siteForm, city: e.target.value })
@@ -1372,6 +1406,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                     <input
                       type="text"
                       inputMode="numeric"
+                      maxLength={30}
                       value={siteForm.whatsapp || ''}
                       onChange={(e) =>
                         setSiteForm({
@@ -1389,6 +1424,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                     <span>Horario</span>
                     <input
                       type="text"
+                      maxLength={120}
                       value={siteForm.hours || ''}
                       onChange={(e) =>
                         setSiteForm({ ...siteForm, hours: e.target.value })
@@ -1401,6 +1437,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <span>Enlace de Google Maps</span>
                   <input
                     type="url"
+                    maxLength={300}
                     value={siteForm.mapsUrl || ''}
                     onChange={(e) =>
                       setSiteForm({ ...siteForm, mapsUrl: e.target.value })
@@ -1514,6 +1551,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                         className="admin-social-handle"
                         type="text"
                         placeholder="Usuario o handle"
+                        maxLength={60}
                         value={soc.handle || ''}
                         onChange={(e) =>
                           updateSocialRow(soc.id, { handle: e.target.value })
@@ -1524,6 +1562,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                         className="admin-social-url"
                         type="url"
                         placeholder="https://..."
+                        maxLength={200}
                         value={soc.url || ''}
                         onChange={(e) =>
                           updateSocialRow(soc.id, { url: e.target.value })
