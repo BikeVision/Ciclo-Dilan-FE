@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { loginAdmin } from '../api/client'
 import logoTaller from '../assets/logo-taller-dilan.webp'
 
+const INPUT_BORDER_COLOR = 'rgba(255, 255, 255, 0.2)'
+
 const styles = {
   wrap: {
     minHeight: '100svh',
@@ -79,7 +81,7 @@ const styles = {
     minHeight: '52px',
     padding: '0 16px',
     borderRadius: '14px',
-    border: '1px solid rgba(255, 255, 255, 0.2)',
+    border: `1px solid ${INPUT_BORDER_COLOR}`,
     background: 'rgba(5, 14, 11, 0.5)',
     color: 'var(--cream)',
     fontSize: '16px',
@@ -122,13 +124,13 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
     const isStandardUsername = /^[A-Za-z0-9._-]{3,40}$/.test(submittedUsername)
     const isLegacyEmail =
       submittedUsername.length <= 150 && /^[^\s@]+@[^\s@]+$/.test(submittedUsername)
-    if (!username.trim()) {
-      errors.username = 'Olvidaste llenar este campo.'
+    if (!submittedUsername) {
+      errors.username = 'Escribe tu usuario.'
     } else if (!isStandardUsername && !isLegacyEmail) {
       errors.username =
-        'Usa un usuario de 3 a 40 caracteres o el correo de tu cuenta anterior.'
+        'Usa un usuario de 3 a 40 caracteres (letras, números, puntos, guiones o guiones bajos) o el correo de tu cuenta anterior.'
     }
-    if (!password) errors.password = 'Olvidaste llenar este campo.'
+    if (!password) errors.password = 'Escribe tu contraseña.'
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
 
@@ -172,20 +174,22 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
 
         <h1 style={styles.title}>Panel del taller</h1>
         <p style={styles.subtitle}>
-          Ingresa tu usuario y contraseña para acceder al panel.
+          Ingresa tu usuario o el correo de tu cuenta anterior y tu contraseña para
+          acceder al panel.
         </p>
 
         <form style={styles.form} onSubmit={handleSubmit} noValidate>
           <label style={styles.field}>
-            <span style={styles.labelText}>Usuario</span>
+            <span style={styles.labelText}>Usuario o correo</span>
             <input
               type="text"
               value={username}
               onChange={(e) => {
                 setUsername(e.target.value)
                 setFieldErrors((current) => ({ ...current, username: '' }))
+                if (error) setError('')
               }}
-              placeholder="Ej. cicloTallerD"
+              placeholder="Ej. cicloTallerD o nombre@correo.com"
               autoComplete="username"
               autoCapitalize="none"
               spellCheck="false"
@@ -194,7 +198,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
               aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
               style={{
                 ...styles.input,
-                borderColor: fieldErrors.username ? '#e05555' : styles.input.border,
+                borderColor: fieldErrors.username ? '#e05555' : INPUT_BORDER_COLOR,
               }}
             />
             {fieldErrors.username && (
@@ -213,6 +217,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
                 onChange={(e) => {
                   setPassword(e.target.value)
                   setFieldErrors((current) => ({ ...current, password: '' }))
+                  if (error) setError('')
                 }}
                 placeholder="Ingresa tu contraseña"
                 autoComplete="current-password"
@@ -221,7 +226,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
                 style={{
                   ...styles.input,
                   paddingRight: '58px',
-                  borderColor: fieldErrors.password ? '#e05555' : styles.input.border,
+                  borderColor: fieldErrors.password ? '#e05555' : INPUT_BORDER_COLOR,
                 }}
               />
               <button
