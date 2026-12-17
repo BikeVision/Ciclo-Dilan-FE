@@ -118,11 +118,15 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
     e.preventDefault()
     setError('')
     const errors = {}
+    const submittedUsername = username.trim()
+    const isStandardUsername = /^[A-Za-z0-9._-]{3,40}$/.test(submittedUsername)
+    const isLegacyEmail =
+      submittedUsername.length <= 150 && /^[^\s@]+@[^\s@]+$/.test(submittedUsername)
     if (!username.trim()) {
       errors.username = 'Olvidaste llenar este campo.'
-    } else if (!/^[A-Za-z0-9._-]{3,40}$/.test(username.trim())) {
+    } else if (!isStandardUsername && !isLegacyEmail) {
       errors.username =
-        'Usa entre 3 y 40 letras, números, puntos, guiones o guiones bajos.'
+        'Usa un usuario de 3 a 40 caracteres o el correo de tu cuenta anterior.'
     }
     if (!password) errors.password = 'Olvidaste llenar este campo.'
     setFieldErrors(errors)
@@ -132,7 +136,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
 
     try {
       const session = await loginAdmin({
-        username: username.trim(),
+        username: submittedUsername,
         password,
       })
       onSuccess(session)
@@ -185,7 +189,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck="false"
-              maxLength={40}
+              maxLength={150}
               aria-invalid={Boolean(fieldErrors.username)}
               aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
               style={{
