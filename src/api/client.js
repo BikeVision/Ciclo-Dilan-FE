@@ -11,41 +11,43 @@ async function request(path, options = {}) {
   }
 
   const { token, headers, ...fetchOptions } = options
+  const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData
   const response = await fetch(`${apiBase}${path}`, {
     ...fetchOptions,
     headers: {
       Accept: 'application/json',
-      ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(fetchOptions.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
   })
 
-  if (!response.ok) {
-    let message = `API ${response.status}: ${response.statusText}`
+  let data = null
+  if (response.status !== 204) {
     try {
-      const data = await response.json()
-      if (data?.error) message = data.error
-      else if (data?.detail) message = data.detail
+      data = await response.json()
     } catch {
-      // Ignora si el cuerpo de error no es JSON válido
+      if (response.ok) throw new Error('El servidor devolvió una respuesta inválida.')
     }
+  }
+
+  if (!response.ok) {
+    const message = data?.error || data?.detail || `La API respondió con un error (${response.status}).`
     const err = new Error(message)
     err.status = response.status
     throw err
   }
 
-  if (response.status === 204) return null
-  return response.json()
+  return data
 }
 
 export const fetchServicios = () => request('/api/servicios/')
 export const fetchNegocio = () => request('/api/negocio/')
 
-export const loginAdmin = ({ email, password }) =>
+export const loginAdmin = ({ username, password }) =>
   request('/api/auth/login/', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ username, password }),
   })
 
 export const fetchAdminSession = (token) =>
@@ -73,6 +75,16 @@ export const changeAdminPassword = (token, data) =>
 
 export const fetchAdminServices = (token) =>
   request('/api/admin/servicios/', { token })
+
+export const uploadAdminServiceImage = (token, id, file) => {
+  const formData = new FormData()
+  formData.append('image', file)
+  return request(`/api/admin/servicios/${encodeURIComponent(id)}/imagen/`, {
+    method: 'POST',
+    token,
+    body: formData,
+  })
+}
 
 export const createAdminService = (token, data) =>
   request('/api/admin/servicios/', {
@@ -130,3 +142,15 @@ export const deleteAdminMovement = (token, id) =>
 export const fetchFinanceSummary = (token, days = 30) =>
   request(`/api/admin/finanzas/resumen/?days=${days}`, { token })
 
+export const createWhatsAppLink = (payload) => {
+  if (!hasApi) {
+    const err = new Error('El backend no está configurado. Define VITE_API_URL.')
+    err.status = 0
+    throw err
+  }
+
+  return request('/api/whatsapp/link/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}

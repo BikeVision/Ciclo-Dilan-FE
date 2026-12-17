@@ -95,6 +95,11 @@ const styles = {
     background: 'rgba(224, 85, 85, 0.18)',
     border: '1px solid rgba(224, 85, 85, 0.55)',
   },
+  fieldError: {
+    color: '#ff8b82',
+    fontSize: '13px',
+    lineHeight: 1.4,
+  },
   submitBtn: {
     marginTop: '6px',
     width: '100%',
@@ -102,19 +107,32 @@ const styles = {
 }
 
 export default function AdminLogin({ onNavigate, onSuccess }) {
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    const errors = {}
+    if (!username.trim()) {
+      errors.username = 'Olvidaste llenar este campo.'
+    } else if (!/^[A-Za-z0-9._-]{3,40}$/.test(username.trim())) {
+      errors.username =
+        'Usa entre 3 y 40 letras, números, puntos, guiones o guiones bajos.'
+    }
+    if (!password) errors.password = 'Olvidaste llenar este campo.'
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
+
     setLoading(true)
 
     try {
       const session = await loginAdmin({
-        email: email.trim(),
+        username: username.trim(),
         password,
       })
       onSuccess(session)
@@ -150,34 +168,97 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
 
         <h1 style={styles.title}>Panel del taller</h1>
         <p style={styles.subtitle}>
-          Ingresa tu correo y contraseña para acceder al panel.
+          Ingresa tu usuario y contraseña para acceder al panel.
         </p>
 
-        <form style={styles.form} onSubmit={handleSubmit}>
+        <form style={styles.form} onSubmit={handleSubmit} noValidate>
           <label style={styles.field}>
-            <span style={styles.labelText}>Correo</span>
+            <span style={styles.labelText}>Usuario</span>
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Ingresa tu correo"
+              type="text"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value)
+                setFieldErrors((current) => ({ ...current, username: '' }))
+              }}
+              placeholder="Ej. cicloTallerD"
               autoComplete="username"
-              style={styles.input}
-              required
+              autoCapitalize="none"
+              spellCheck="false"
+              maxLength={40}
+              aria-invalid={Boolean(fieldErrors.username)}
+              aria-describedby={fieldErrors.username ? 'login-username-error' : undefined}
+              style={{
+                ...styles.input,
+                borderColor: fieldErrors.username ? '#e05555' : styles.input.border,
+              }}
             />
+            {fieldErrors.username && (
+              <span id="login-username-error" style={styles.fieldError} role="alert">
+                {fieldErrors.username}
+              </span>
+            )}
           </label>
 
           <label style={styles.field}>
             <span style={styles.labelText}>Contraseña</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              autoComplete="current-password"
-              style={styles.input}
-              required
-            />
+            <span style={{ position: 'relative', display: 'block' }}>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  setFieldErrors((current) => ({ ...current, password: '' }))
+                }}
+                placeholder="Ingresa tu contraseña"
+                autoComplete="current-password"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
+                style={{
+                  ...styles.input,
+                  paddingRight: '58px',
+                  borderColor: fieldErrors.password ? '#e05555' : styles.input.border,
+                }}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  right: '8px',
+                  height: '100%',
+                  minWidth: '44px',
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--muted)',
+                  cursor: 'pointer',
+                }}
+              >
+                <svg
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  {showPassword && <path d="m4 4 16 16" />}
+                </svg>
+              </button>
+            </span>
+            {fieldErrors.password && (
+              <span id="login-password-error" style={styles.fieldError} role="alert">
+                {fieldErrors.password}
+              </span>
+            )}
           </label>
 
           {error && (

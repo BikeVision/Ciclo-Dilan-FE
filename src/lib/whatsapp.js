@@ -14,26 +14,9 @@ export const priceLabel = (service) =>
 export const priceFromLabel = (service) =>
   hasFromPrice(service) ? `Desde ${priceLabel(service)}` : priceLabel(service)
 
-export const singleServiceMessage = (service) =>
-  service.price == null
-    ? `Hola, me interesa el servicio de ${service.name}. Quiero comunicarme para recibir una cotización.`
-    : `Hola, me interesa el servicio de ${service.name} (${priceFromLabel(service)}). Quiero comunicarme para adquirirlo.`
-
-export const listMessage = (selected) => {
-  if (selected.length === 1) return singleServiceMessage(selected[0])
-
-  const lines = selected
-    .map((service) => `• ${service.name} (${priceFromLabel(service)})`)
-    .join('\n')
-  const priced = selected.filter((service) => service.price != null)
-  const total = priced.reduce((sum, service) => sum + (service.price ?? 0), 0)
-  const pending = priced.length < selected.length ? ' más lo que esté por cotizar' : ''
-
-  return `Hola, me interesan estos servicios:\n${lines}\nTotal aproximado: ${formatCOP(total)}${pending}. Quiero comunicarme para adquirirlos.`
-}
-
-export const waLink = (text, whatsappNumber) =>
-  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`
-
-export const whatsappUrl = (text, whatsappNumber) =>
-  waLink(text, whatsappNumber)
+export const toWhatsAppService = (service) => ({
+  name: service.name,
+  price: service.price,
+  unit: service.unit || '',
+  price_from: hasFromPrice(service),
+})

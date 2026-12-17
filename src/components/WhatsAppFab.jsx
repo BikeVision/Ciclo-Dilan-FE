@@ -1,19 +1,16 @@
-import { genericWhatsAppMessage, useCatalog } from '../api/catalog'
-import { whatsappUrl } from '../lib/whatsapp'
+import { genericWhatsAppMessage } from '../api/catalog'
 import { WhatsApp } from './Icons'
+import WhatsAppButton from './WhatsAppButton'
 
 export default function WhatsAppFab() {
-  const { site } = useCatalog()
-
   return (
-    <a
+    <WhatsAppButton
       className="fab glass-lime"
-      href={whatsappUrl(genericWhatsAppMessage, site.whatsapp)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="¿Hablamos? Escríbenos por WhatsApp"
+      wrapperClassName="whatsapp-action-fab"
+      ariaLabel="¿Hablamos? Escríbenos por WhatsApp"
+      message={genericWhatsAppMessage}
     >
       <WhatsApp size={24} /> <span>¿Hablamos?</span>
-    </a>
+    </WhatsAppButton>
   )
 }

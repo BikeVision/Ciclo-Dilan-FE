@@ -1075,6 +1075,19 @@
   flex-shrink: 0;
 }
 
+.admin-file-input {
+  display: none;
+}
+
+.admin-photo-preview {
+  width: min(100%, 360px);
+  max-height: 240px;
+  object-fit: cover;
+  border: 1px solid var(--admin-border, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
 .admin-cat-pill {
   display: inline-flex;
   align-items: center;

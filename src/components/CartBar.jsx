@@ -1,9 +1,8 @@
-import { useCatalog } from '../api/catalog'
-import { formatCOP, listMessage, priceFromLabel, whatsappUrl } from '../lib/whatsapp'
+import { formatCOP, priceFromLabel, toWhatsAppService } from '../lib/whatsapp'
 import { Minus, WhatsApp } from './Icons'
+import WhatsAppButton from './WhatsAppButton'
 
 export default function CartBar({ items, open, onToggleOpen, onRemove, onClear }) {
-  const { site } = useCatalog()
   const total = items.reduce((sum, service) => sum + (service.price ?? 0), 0)
   const pending = items.some((service) => service.price == null)
 
@@ -54,15 +53,13 @@ export default function CartBar({ items, open, onToggleOpen, onRemove, onClear }
           </span>
         </button>
 
-        <a
+        <WhatsAppButton
           className="btn btn-lime"
-          href={whatsappUrl(listMessage(items), site.whatsapp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Pedir por WhatsApp"
+          ariaLabel="Pedir por WhatsApp"
+          services={items.map(toWhatsAppService)}
         >
           <WhatsApp size={18} /> <span>Pedir</span>
-        </a>
+        </WhatsAppButton>
       </div>
     </div>
   )

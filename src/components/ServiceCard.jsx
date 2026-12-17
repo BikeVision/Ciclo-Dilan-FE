@@ -1,10 +1,9 @@
-import { useCatalog } from '../api/catalog'
-import { hasFromPrice, priceFromLabel, priceLabel, singleServiceMessage, whatsappUrl } from '../lib/whatsapp'
+import { hasFromPrice, priceFromLabel, priceLabel, toWhatsAppService } from '../lib/whatsapp'
 import { categoryIcons } from '../lib/icons'
 import { Check, Plus, WhatsApp } from './Icons'
+import WhatsAppButton from './WhatsAppButton'
 
 export default function ServiceCard({ service, selected, onToggle, onOpen }) {
-  const { site } = useCatalog()
   const CategoryIcon = categoryIcons[service.category]
 
   return (
@@ -59,15 +58,13 @@ export default function ServiceCard({ service, selected, onToggle, onOpen }) {
             {selected ? <Check size={16} /> : <Plus size={16} />}{' '}
             {selected ? 'En mi lista' : 'Me interesa'}
           </button>
-          <a
+          <WhatsAppButton
             className="btn btn-sm btn-lime"
-            href={whatsappUrl(singleServiceMessage(service), site.whatsapp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Pedir ${service.name} por WhatsApp`}
+            ariaLabel={`Pedir ${service.name} por WhatsApp`}
+            services={[toWhatsAppService(service)]}
           >
             <WhatsApp size={16} /> Pedir
-          </a>
+          </WhatsAppButton>
         </div>
       </div>
     </li>

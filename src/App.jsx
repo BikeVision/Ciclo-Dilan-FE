@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchAdminSession, hasApi, logoutAdmin } from './api/client'
+import { CatalogProvider } from './api/catalog'
 import './App.css'
 import AdminLogin from './components/AdminLogin'
 import AdminPanel from './components/AdminPanel'
@@ -135,7 +136,8 @@ export default function App() {
   }
 
   return (
-    <>
+    <CatalogProvider>
+      <>
       <div className="aurora" aria-hidden="true">
         <span />
         <span />
@@ -160,6 +162,7 @@ export default function App() {
         <Footer />
         <WhatsAppFab />
       </div>
-    </>
+      </>
+    </CatalogProvider>
   )
 }

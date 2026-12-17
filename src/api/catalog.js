@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, createElement, useContext, useEffect, useState } from 'react'
 import { categories as localCategories, services as localServices } from '../data/services'
 import { genericWhatsAppMessage as localMessage, site as localSite } from '../data/site'
 import { fetchNegocio, fetchServicios, hasApi } from './client'
@@ -8,7 +8,7 @@ export const categories = localCategories
 export const site = localSite
 export const genericWhatsAppMessage = localMessage
 
-const imageById = Object.fromEntries(localServices.map((s) => [s.id, s.image]))
+const imageById = Object.fromEntries(localServices.map((service) => [service.id, service.image]))
 
 export function resolveServiceImage(service) {
   if (!service) return localServices[0]?.image || ''
@@ -24,48 +24,57 @@ let cachedCatalog = {
   site: localSite,
 }
 let version = 0
+let catalogRequest
 const listeners = new Set()
+const CatalogContext = createContext(cachedCatalog)
 
 export function notifyCatalogUpdated() {
   version += 1
+  catalogRequest = null
   for (const listener of listeners) {
     listener(version)
   }
 }
 
-async function loadRemoteCatalog() {
-  const [servicesRes, siteRes] = await Promise.allSettled([
-    fetchServicios(),
-    fetchNegocio(),
-  ])
+function loadRemoteCatalog() {
+  if (!catalogRequest) {
+    catalogRequest = Promise.all([fetchServicios(), fetchNegocio()]).then(
+      ([servicesResponse, siteResponse]) => {
+        const next = { ...cachedCatalog }
 
-  const next = { ...cachedCatalog }
+        if (Array.isArray(servicesResponse?.services)) {
+          next.services = servicesResponse.services.map((service) => ({
+            ...service,
+            image: resolveServiceImage(service),
+          }))
+          if (Array.isArray(servicesResponse.categories) && servicesResponse.categories.length) {
+            next.categories = servicesResponse.categories
+          }
+        }
 
-  if (servicesRes.status === 'fulfilled' && Array.isArray(servicesRes.value?.services)) {
-    next.services = servicesRes.value.services.map((s) => ({
-      ...s,
-      image: resolveServiceImage(s),
-    }))
-    if (Array.isArray(servicesRes.value?.categories) && servicesRes.value.categories.length) {
-      next.categories = servicesRes.value.categories
-    }
+        if (siteResponse?.name) {
+          next.site = {
+            ...localSite,
+            ...siteResponse,
+            socials: Array.isArray(siteResponse.socials)
+              ? siteResponse.socials.filter((social) => social.active !== false)
+              : localSite.socials,
+          }
+        }
+
+        cachedCatalog = next
+        return next
+      },
+    ).catch((error) => {
+      catalogRequest = null
+      throw error
+    })
   }
 
-  if (siteRes.status === 'fulfilled' && siteRes.value?.name) {
-    next.site = {
-      ...localSite,
-      ...siteRes.value,
-      socials: Array.isArray(siteRes.value.socials)
-        ? siteRes.value.socials.filter((s) => s.active !== false)
-        : localSite.socials,
-    }
-  }
-
-  cachedCatalog = next
-  return next
+  return catalogRequest
 }
 
-export function useCatalog() {
+export function CatalogProvider({ children }) {
   const [catalog, setCatalog] = useState(cachedCatalog)
   const [tick, setTick] = useState(version)
 
@@ -76,17 +85,27 @@ export function useCatalog() {
   }, [])
 
   useEffect(() => {
-    if (!hasApi) return
+    if (!hasApi) return undefined
+
     let active = true
-    loadRemoteCatalog().then((next) => {
-      if (active) setCatalog(next)
-    })
+    loadRemoteCatalog()
+      .then((next) => {
+        if (active) setCatalog(next)
+      })
+      .catch((error) => {
+        if (active) console.error('No se pudo cargar el catálogo del backend.', error)
+      })
+
     return () => {
       active = false
     }
   }, [tick])
 
-  return catalog
+  return createElement(CatalogContext.Provider, { value: catalog }, children)
 }
 
-export { fetchNegocio, fetchServicios, hasApi } from './client'
+export function useCatalog() {
+  return useContext(CatalogContext)
+}
+
+export { createWhatsAppLink, fetchNegocio, fetchServicios, hasApi } from './client'

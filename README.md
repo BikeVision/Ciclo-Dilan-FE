@@ -1,8 +1,8 @@
 # Taller Dilan · Frontend
 
-Landing pública del ciclo taller Taller Dilan (Yumbo, Valle del Cauca) y, más adelante, el panel de administración. Sitio de una página con anclas, catálogo de servicios, lista ligera y pedido por WhatsApp.
+Landing pública del ciclo taller Taller Dilan (Yumbo, Valle del Cauca) y panel de administración. Sitio de una página con catálogo de servicios, lista de pedido y WhatsApp.
 
-Este repo es solo el frontend. La lógica, la base de datos y el login viven en `Ciclo-Dilan-BE` (Django + DRF + Supabase/PostgreSQL).
+La lógica, persistencia, autenticación e imágenes viven en `Ciclo-Dilan-BE` (Django + Supabase/PostgreSQL).
 
 ## Stack
 
@@ -32,26 +32,37 @@ Copia `.env.example` a `.env` y ajusta las variables:
 | Variable | Uso | Ejemplo |
 |---|---|---|
 | `VITE_API_URL` | URL base del backend, sin slash final | `http://127.0.0.1:8000` |
-| `VITE_WHATSAPP_NUMBER` | Número de WhatsApp, sin `+` ni espacios | `573001234567` |
 
-En producción, `VITE_API_URL` apunta a la URL de Render. Vite inyecta estas variables en tiempo de build, así que un cambio exige nuevo despliegue.
+El número del negocio se configura en el backend. En producción, `VITE_API_URL`
+debe apuntar a la URL de Render y el backend debe permitir el origen de Vercel
+en `CORS_ALLOWED_ORIGINS`. Vite inyecta la URL en tiempo de build, así que un
+cambio exige nuevo despliegue del frontend.
 
 ## Comunicación con el backend
 
 - Toda llamada HTTP pasa por `src/api/client.js`, que lee `VITE_API_URL`.
-- `src/api/catalog.js` es el **puente local** mientras el backend no exista: entrega los datos de `src/data/` con la misma forma que tendrá la API.
-- Cuando el BE exponga los endpoints, solo se cambia ese adaptador para consumir:
+- Los botones de WhatsApp (servicio, lista y contacto general) solicitan el
+  enlace a `POST /api/whatsapp/link/`; el navegador abre el enlace devuelto.
+- `CatalogProvider` carga servicios y datos del negocio una sola vez (dos
+  solicitudes en total) y comparte el resultado con las secciones públicas.
+- Los endpoints principales incluyen:
 
 ```text
-GET /api/health/          API viva
-GET /api/servicios/       catálogo público (solo activos)
-GET /api/negocio/         textos, horario, WhatsApp, dirección, redes
-POST /api/auth/login/     login del admin
-CRUD /api/servicios/      solo con sesión
-GET/POST /api/movimientos/ y /api/finanzas/resumen/   solo con sesión
+GET    /api/health/
+GET    /api/servicios/
+GET    /api/negocio/
+POST   /api/whatsapp/link/
+POST   /api/auth/login/
+POST   /api/admin/servicios/                 crear servicio
+PATCH  /api/admin/servicios/<id>/            actualizar servicio
+DELETE /api/admin/servicios/<id>/            eliminar servicio
+POST   /api/admin/servicios/<id>/imagen/     cargar o reemplazar foto
 ```
 
-La landing pública **no** muestra enlaces ni rutas de administración. El panel vivirá en `/admin/*`, con `/admin/login` como única ruta pública y el resto protegido.
+El panel usa `/login` y `/admin`; todas las operaciones privadas requieren un
+token. En el formulario de servicio se puede tomar una foto desde el móvil o
+elegirla de la galería/archivos. El backend aplica los límites y la optimización
+de imagen.
 
 ## Estructura
 
@@ -74,5 +85,6 @@ Vercel publica automáticamente cada push a `main`. Los assets llevan hash de Vi
 ## Notas
 
 - Los accesos directos a WhatsApp son el botón flotante “¿Hablamos?”, el botón “Pedir” de cada servicio y el botón “Pedir” de la lista.
+- El backend es la fuente única del número de WhatsApp; no configures un número duplicado en Vercel.
 - Los precios y textos base son un puente visual; la fuente de verdad será la API.
 - No se suben secretos: `.env` está ignorado y `.env.example` solo documenta las variables.

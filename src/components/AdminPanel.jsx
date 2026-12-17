@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   categories as initialCategories,
   notifyCatalogUpdated,
@@ -17,6 +17,7 @@ import {
   fetchAdminSite,
   fetchFinanceSummary,
   hasApi,
+  uploadAdminServiceImage,
   updateAdminProfile,
   updateAdminService,
   updateAdminSite,
@@ -60,12 +61,19 @@ const TABS = [
     label: 'Cuenta',
     hintTitle: 'Aquí están tus datos de acceso.',
     hintBody:
-      'Puedes cambiar tu nombre o tu contraseña. Cerrar sesión te saca del panel en este dispositivo.',
+      'Puedes cambiar tu nombre, usuario o contraseña. Cerrar sesión te saca del panel en este dispositivo.',
   },
 ]
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10)
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+  return `${values.year}-${values.month}-${values.day}`
 }
 
 function slugifyNetwork(value) {
@@ -186,6 +194,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   const [servicesList, setServicesList] = useState(initialServices)
   const [serviceSearch, setServiceSearch] = useState('')
   const [editingService, setEditingService] = useState(null)
+  const [serviceImageFile, setServiceImageFile] = useState(null)
+  const [serviceImagePreview, setServiceImagePreview] = useState('')
+  const cameraInputRef = useRef(null)
+  const fileInputRef = useRef(null)
+  const previewUrlRef = useRef('')
 
   const [siteForm, setSiteForm] = useState(initialSite)
 
@@ -209,7 +222,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
   const sessionProfile = {
     name: session?.user?.name || 'Administrador',
-    email: session?.user?.email || '',
+    username: session?.user?.username || '',
     role: session?.user?.role || 'Administrador',
   }
   const profileKey = JSON.stringify(sessionProfile)
@@ -233,6 +246,44 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   const [currentPass, setCurrentPass] = useState('')
   const [newPass, setNewPass] = useState('')
   const [repeatPass, setRepeatPass] = useState('')
+
+  useEffect(
+    () => () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    },
+    [],
+  )
+
+  function clearServiceImageSelection() {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    previewUrlRef.current = ''
+    setServiceImageFile(null)
+    setServiceImagePreview('')
+  }
+
+  function handleServiceImageChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      clearServiceImageSelection()
+      setErrorMsg('Elige una imagen JPG, PNG o WebP.')
+      setStatusMsg('')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      clearServiceImageSelection()
+      setErrorMsg('La imagen debe pesar 5 MB o menos.')
+      setStatusMsg('')
+      return
+    }
+    clearServiceImageSelection()
+    const preview = URL.createObjectURL(file)
+    previewUrlRef.current = preview
+    setServiceImageFile(file)
+    setServiceImagePreview(preview)
+    setErrorMsg('')
+  }
 
   const handleApiError = useCallback(
     (err, fallback = 'Ocurrió un error al comunicarse con el servidor.') => {
@@ -440,6 +491,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   }
 
   function openNewService() {
+    clearServiceImageSelection()
     setEditingService({
       id: '',
       name: '',
@@ -454,6 +506,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
   }
 
   function openEditService(service) {
+    clearServiceImageSelection()
     setEditingService({
       ...service,
       price: service.price ?? '',
@@ -476,7 +529,11 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
   async function saveServiceForm(e) {
     e.preventDefault()
-    if (!editingService?.name.trim()) return
+    if (!editingService?.name.trim()) {
+      setStatusMsg('')
+      setErrorMsg('Escribe el nombre del servicio antes de guardarlo.')
+      return
+    }
 
     const parsedPrice =
       editingService.price === '' || editingService.price === null
@@ -504,6 +561,31 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
         }
       }
 
+      if (serviceImageFile && hasApi && token) {
+        try {
+          const imageResult = await uploadAdminServiceImage(
+            token,
+            saved.id,
+            serviceImageFile,
+          )
+          saved = imageResult.service
+        } catch (err) {
+          const hydrated = { ...saved, image: resolveServiceImage(saved) }
+          setServicesList((prev) =>
+            editingService.isNew
+              ? [hydrated, ...prev]
+              : prev.map((service) => (service.id === hydrated.id ? hydrated : service)),
+          )
+          setEditingService({ ...editingService, id: saved.id, isNew: false })
+          notifyCatalogUpdated()
+          setStatusMsg('')
+          setErrorMsg(
+            `El servicio se guardó, pero no se pudo guardar la foto: ${err?.message || 'inténtalo de nuevo.'}`,
+          )
+          return
+        }
+      }
+
       const hydrated = { ...saved, image: resolveServiceImage(saved) }
       setServicesList((prev) =>
         editingService.isNew
@@ -511,6 +593,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
           : prev.map((s) => (s.id === hydrated.id ? hydrated : s))
       )
       notifyCatalogUpdated()
+      clearServiceImageSelection()
       setEditingService(null)
       showNotice('Listo: servicio guardado y actualizado en la página.')
     } catch (err) {
@@ -687,11 +770,16 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
 
   async function handleSaveProfile(e) {
     e.preventDefault()
+    if (!profile.name.trim() || !/^[A-Za-z0-9._-]{3,40}$/.test(profile.username.trim())) {
+      setStatusMsg('')
+      setErrorMsg('Ingresa un nombre y un usuario válido de 3 a 40 caracteres.')
+      return
+    }
     try {
       if (hasApi && token) {
         const updatedSession = await updateAdminProfile(token, {
           name: profile.name,
-          email: profile.email,
+          username: profile.username,
         })
         onSessionUpdate?.(updatedSession)
       }
@@ -1091,7 +1179,10 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <button
                     type="button"
                     className="icon-btn sm"
-                    onClick={() => setEditingService(null)}
+                    onClick={() => {
+                      clearServiceImageSelection()
+                      setEditingService(null)
+                    }}
                     aria-label="Cerrar formulario"
                   >
                     <Close size={18} />
@@ -1164,6 +1255,53 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   </label>
                 </div>
 
+                <div className="admin-field">
+                  <span>Foto del servicio</span>
+                  {serviceImagePreview || editingService.image ? (
+                    <img
+                      className="admin-photo-preview"
+                      src={serviceImagePreview || editingService.image}
+                      alt={`Vista previa de ${editingService.name || 'la foto del servicio'}`}
+                    />
+                  ) : (
+                    <p className="admin-form-note">Todavía no hay una foto para este servicio.</p>
+                  )}
+                  <input
+                    ref={cameraInputRef}
+                    className="admin-file-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    capture="environment"
+                    onChange={handleServiceImageChange}
+                  />
+                  <input
+                    ref={fileInputRef}
+                    className="admin-file-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleServiceImageChange}
+                  />
+                  <div className="admin-row-actions">
+                    <button
+                      type="button"
+                      className="btn btn-glass"
+                      onClick={() => cameraInputRef.current?.click()}
+                    >
+                      Tomar foto
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-glass"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Elegir de galería o archivos
+                    </button>
+                  </div>
+                  <small className="admin-form-note">
+                    JPG, PNG o WebP; máximo 5 MB. Se optimiza a WebP de hasta 1200 × 900 px.
+                  </small>
+                </div>
+
                 <div className="admin-row-actions">
                   <button type="submit" className="btn btn-lime admin-save-btn">
                     Guardar servicio
@@ -1171,7 +1309,10 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                   <button
                     type="button"
                     className="btn btn-glass"
-                    onClick={() => setEditingService(null)}
+                    onClick={() => {
+                      clearServiceImageSelection()
+                      setEditingService(null)
+                    }}
                   >
                     Cancelar
                   </button>
@@ -1895,7 +2036,7 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
                 </span>
                 <div>
                   <span className="admin-user-name">{profile.name}</span>
-                  <span className="admin-user-role">{profile.email}</span>
+                  <span className="admin-user-role">{profile.username}</span>
                   <span className="admin-cat-pill">{profile.role}</span>
                 </div>
               </div>
@@ -1910,11 +2051,16 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
               </label>
 
               <label className="admin-field">
-                <span>Correo de acceso</span>
+                <span>Usuario de acceso</span>
                 <input
-                  type="email"
-                  value={profile.email}
-                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                  type="text"
+                  value={profile.username}
+                  maxLength={40}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck="false"
+                  onChange={(e) => setProfile({ ...profile, username: e.target.value })}
+                  required
                 />
               </label>
 
