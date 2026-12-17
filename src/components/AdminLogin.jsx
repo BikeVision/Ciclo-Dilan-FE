@@ -128,7 +128,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
       errors.username = 'Escribe tu usuario.'
     } else if (!isStandardUsername && !isLegacyEmail) {
       errors.username =
-        'Usa un usuario de 3 a 40 caracteres (letras, números, puntos, guiones o guiones bajos) o el correo de tu cuenta anterior.'
+        'Usa un usuario de 3 a 40 caracteres (letras, números, puntos, guiones o guiones bajos).'
     }
     if (!password) errors.password = 'Escribe tu contraseña.'
     setFieldErrors(errors)
@@ -174,13 +174,12 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
 
         <h1 style={styles.title}>Panel del taller</h1>
         <p style={styles.subtitle}>
-          Ingresa tu usuario o el correo de tu cuenta anterior y tu contraseña para
-          acceder al panel.
+          Ingresa tu usuario y contraseña para acceder al panel.
         </p>
 
         <form style={styles.form} onSubmit={handleSubmit} noValidate>
           <label style={styles.field}>
-            <span style={styles.labelText}>Usuario o correo</span>
+            <span style={styles.labelText}>Usuario</span>
             <input
               type="text"
               value={username}
@@ -189,7 +188,7 @@ export default function AdminLogin({ onNavigate, onSuccess }) {
                 setFieldErrors((current) => ({ ...current, username: '' }))
                 if (error) setError('')
               }}
-              placeholder="Ej. cicloTallerD o nombre@correo.com"
+              placeholder="Ej. Usuario123"
               autoComplete="username"
               autoCapitalize="none"
               spellCheck="false"
