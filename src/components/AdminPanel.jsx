@@ -171,6 +171,49 @@ function formatServicePrice(service) {
   return `${prefix}${base}${suffix}`
 }
 
+function PasswordField({ id, label, visibilityLabel, value, onChange, autoComplete }) {
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <div className="admin-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="admin-password-input">
+        <input
+          id={id}
+          type={visible ? 'text' : 'password'}
+          value={value}
+          onChange={onChange}
+          autoComplete={autoComplete}
+        />
+        <button
+          type="button"
+          className="admin-password-toggle"
+          aria-label={`${visible ? 'Ocultar' : 'Mostrar'} ${visibilityLabel}`}
+          aria-pressed={visible}
+          aria-controls={id}
+          onClick={() => setVisible((current) => !current)}
+        >
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+            {visible && <path d="m4 4 16 16" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpdate }) {
   const token = session?.token || ''
   const [activeTab, setActiveTab] = useState('resumen')
@@ -2075,32 +2118,32 @@ export default function AdminPanel({ session, onNavigate, onLogout, onSessionUpd
               <form className="glass admin-card" onSubmit={handleChangePassword}>
                 <h2 className="admin-card-title">Cambiar contraseña</h2>
 
-                <label className="admin-field">
-                  <span>Contraseña actual</span>
-                  <input
-                    type="password"
-                    value={currentPass}
-                    onChange={(e) => setCurrentPass(e.target.value)}
-                  />
-                </label>
+                <PasswordField
+                  id="admin-current-password"
+                  label="Contraseña actual"
+                  visibilityLabel="la contraseña actual"
+                  value={currentPass}
+                  onChange={(e) => setCurrentPass(e.target.value)}
+                  autoComplete="current-password"
+                />
 
-                <label className="admin-field">
-                  <span>Contraseña nueva</span>
-                  <input
-                    type="password"
-                    value={newPass}
-                    onChange={(e) => setNewPass(e.target.value)}
-                  />
-                </label>
+                <PasswordField
+                  id="admin-new-password"
+                  label="Contraseña nueva"
+                  visibilityLabel="la contraseña nueva"
+                  value={newPass}
+                  onChange={(e) => setNewPass(e.target.value)}
+                  autoComplete="new-password"
+                />
 
-                <label className="admin-field">
-                  <span>Repite la contraseña nueva</span>
-                  <input
-                    type="password"
-                    value={repeatPass}
-                    onChange={(e) => setRepeatPass(e.target.value)}
-                  />
-                </label>
+                <PasswordField
+                  id="admin-repeat-password"
+                  label="Repite la contraseña nueva"
+                  visibilityLabel="la confirmación de la contraseña nueva"
+                  value={repeatPass}
+                  onChange={(e) => setRepeatPass(e.target.value)}
+                  autoComplete="new-password"
+                />
 
                 <p className="admin-form-note">
                   Para cambiar la contraseña, escribe primero la que usas hoy y luego
