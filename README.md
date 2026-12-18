@@ -45,24 +45,45 @@ cambio exige nuevo despliegue del frontend.
   enlace a `POST /api/whatsapp/link/`; el navegador abre el enlace devuelto.
 - `CatalogProvider` carga servicios y datos del negocio una sola vez (dos
   solicitudes en total) y comparte el resultado con las secciones públicas.
-- Los endpoints principales incluyen:
+- El panel guarda el token en `sessionStorage` y lo envía como
+  `Authorization: Bearer <token>` en cada operación privada.
+
+Endpoints (API REST propia en Django; no hay Swagger, la referencia es esta lista
+y `Ciclo-Dilan-BE/config/urls.py`):
 
 ```text
-GET    /api/health/
-GET    /api/servicios/
-GET    /api/negocio/
-POST   /api/whatsapp/link/
-POST   /api/auth/login/
-POST   /api/admin/servicios/                 crear servicio
-PATCH  /api/admin/servicios/<id>/            actualizar servicio
-DELETE /api/admin/servicios/<id>/            eliminar servicio
-POST   /api/admin/servicios/<id>/imagen/     cargar o reemplazar foto
+Públicos
+GET    /api/health/                            estado del servidor
+GET    /api/servicios/                         catálogo y categorías
+GET    /api/negocio/                           datos, textos y redes del negocio
+POST   /api/whatsapp/link/                     arma el enlace wa.me del pedido
+
+Autenticación
+POST   /api/auth/login/                        devuelve token y usuario
+GET    /api/auth/me/                           valida el token vigente
+POST   /api/auth/logout/                       cierre de sesión (compatibilidad)
+PUT    /api/auth/profile/                      cambia nombre y usuario
+POST   /api/auth/change-password/              cambia la contraseña
+
+Panel (requieren token Bearer)
+GET    /api/admin/servicios/                   listar servicios
+POST   /api/admin/servicios/                   crear servicio
+PATCH  /api/admin/servicios/<id>/              actualizar servicio
+DELETE /api/admin/servicios/<id>/              eliminar servicio
+POST   /api/admin/servicios/<id>/imagen/       cargar o reemplazar foto
+GET    /api/admin/negocio/                     leer todo el contenido
+PUT    /api/admin/negocio/                     guardar textos, datos y redes
+GET    /api/admin/movimientos/                 listar ingresos/gastos con filtros
+POST   /api/admin/movimientos/                 registrar ingreso o gasto
+DELETE /api/admin/movimientos/<id>/            eliminar movimiento
+GET    /api/admin/finanzas/resumen/?days=30    resumen para tarjetas y gráfica
 ```
 
 El panel usa `/login` y `/admin`; todas las operaciones privadas requieren un
 token. En el formulario de servicio se puede tomar una foto desde el móvil o
 elegirla de la galería/archivos. El backend aplica los límites y la optimización
-de imagen.
+de imagen. La sección de Finanzas arranca vacía: no se cargan movimientos de
+ejemplo, así que el primer ingreso o gasto lo registra el administrador.
 
 ## Estructura
 
@@ -86,5 +107,5 @@ Vercel publica automáticamente cada push a `main`. Los assets llevan hash de Vi
 
 - Los accesos directos a WhatsApp son el botón flotante “¿Hablamos?”, el botón “Pedir” de cada servicio y el botón “Pedir” de la lista.
 - El backend es la fuente única del número de WhatsApp; no configures un número duplicado en Vercel.
-- Los precios y textos base son un puente visual; la fuente de verdad será la API.
+- La API es la fuente de verdad del catálogo y del contenido. `src/data/` solo se usa como respaldo visual cuando no hay `VITE_API_URL` o para asociar imágenes por código de servicio; no contiene movimientos financieros ni datos de prueba.
 - No se suben secretos: `.env` está ignorado y `.env.example` solo documenta las variables.
